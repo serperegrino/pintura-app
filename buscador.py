@@ -199,7 +199,11 @@ Texto:
 
     for modelo in modelos:
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
-        r = requests.post(endpoint, headers=headers_ai, json=payload, timeout=30)
+        try:
+            r = requests.post(endpoint, headers=headers_ai, json=payload, timeout=90)
+        except requests.exceptions.RequestException as e:
+            print(f"Error de red/timeout con {modelo}: {e}")
+            continue
         if r.status_code == 200:
             data = r.json()
             raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
