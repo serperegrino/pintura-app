@@ -16,7 +16,25 @@ HEADERS_WEB = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 }
 
-MAX_NUEVOS_POR_EJECUCION = 15
+MAX_NUEVOS_POR_EJECUCION = 25
+
+PATRONES_DESCARTAR = (
+    "/fallo-",
+    "/fallos-",
+    "/finalizado-",
+    "/finalizados-",
+    "/ganador",
+    "/ganadores",
+    "/resultado",
+    "/resultados",
+    "/archivo",
+    "/publicar",
+    "__trashed",
+    "/tag/",
+    "/category/",
+    "/autor/",
+    "/author/",
+)
 
 ZONAS_DESTACADAS = {
     "galicia", "a coruna", "la coruna", "coruna", "lugo",
@@ -45,6 +63,13 @@ def normalizar(texto):
         return ""
     s = unicodedata.normalize("NFKD", str(texto)).encode("ascii", "ignore").decode("ascii")
     return s.lower().strip()
+
+
+def es_url_descartable(url):
+    u = normalizar(url)
+    if not u.startswith(("http://", "https://")):
+        return True
+    return any(pat in u for pat in PATRONES_DESCARTAR)
 
 
 def supabase_headers():
@@ -103,17 +128,21 @@ def extraer_texto_pagina(url, fallback_texto=""):
 def recolectar_candidatos():
     candidatos = []
     vistos = set()
+    descartadas_url = 0
 
     for rss_url, pista in RSS_FUENTES:
         try:
             r = requests.get(rss_url, headers=HEADERS_WEB, timeout=15)
             feed = feedparser.parse(r.content)
-            for entry in feed.entries[:12]:
+            for entry in feed.entries[:15]:
                 raw_link = entry.get("link", "")
                 link = limpiar_url_bing(raw_link)
                 if not link or link in vistos:
                     continue
                 vistos.add(link)
+                if es_url_descartable(link):
+                    descartadas_url += 1
+                    continue
                 titulo = entry.get("title", "")
                 resumen = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True)
                 candidatos.append({
@@ -132,19 +161,23 @@ def recolectar_candidatos():
             soup = BeautifulSoup(r.text, "html.parser")
             base = f"{urllib.parse.urlparse(list_url).scheme}://{urllib.parse.urlparse(list_url).netloc}"
             for a in soup.find_all("a", href=True):
-                href = urllib.parse.urljoin(base, a["href"])
-                if "/concursos/" in href and href not in vistos and not href.endswith("/concursos/"):
+                href = urllib.parse.urljoin(base, a["href"]).split("#")[0]
+                if "/concursos/" in href and href not in vistos and not href.rstrip("/").endswith("/concursos"):
                     vistos.add(href)
+                    if es_url_descartable(href):
+                        descartadas_url += 1
+                        continue
                     candidatos.append({
                         "url": href,
                         "pista_modalidad": pista,
                         "fallback": a.get_text(" ", strip=True)
                     })
-                    if len(candidatos) >= 60:
+                    if len(candidatos) >= 80:
                         break
         except Exception as e:
             print(f"Aviso leyendo listado {list_url}: {e}")
 
+    print(f"URLs descartadas por filtro previo: {descartadas_url}")
     return candidatos
 
 
@@ -199,20 +232,26 @@ Texto:
 
     for modelo in modelos:
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
-        try:
-            r = requests.post(endpoint, headers=headers_ai, json=payload, timeout=90)
-        except requests.exceptions.RequestException as e:
-            print(f"Error de red/timeout con {modelo}: {e}")
-            continue
-        if r.status_code == 200:
-            data = r.json()
-            raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
-            return json.loads(raw_text)
-        if r.status_code == 429:
-            print("Límite de peticiones alcanzado, esperando 20s...")
-            time.sleep(20)
-            continue
-        print(f"Modelo {modelo} devolvió {r.status_code}: {r.text[:200]}")
+        for intento in range(2):
+            try:
+                r = requests.post(endpoint, headers=headers_ai, json=payload, timeout=90)
+            except requests.exceptions.RequestException as e:
+                print(f"Error de red/timeout con {modelo}: {e}")
+                break
+            if r.status_code == 200:
+                data = r.json()
+                raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+                return json.loads(raw_text)
+            if r.status_code == 429:
+                print("Límite de peticiones alcanzado, esperando 20s...")
+                time.sleep(20)
+                continue
+            if r.status_code == 503 and intento == 0:
+                print(f"Modelo {modelo} saturado (503), reintentando en 5s...")
+                time.sleep(5)
+                continue
+            print(f"Modelo {modelo} devolvió {r.status_code}: {r.text[:200]}")
+            break
     return None
 
 
@@ -263,7 +302,7 @@ def main():
         print(f"[{procesados}] Analizando: {cand['url']}")
         res = analizar_con_gemini(texto, cand["url"], cand["pista_modalidad"])
 
-        time.sleep(13)
+        time.sleep(8)
 
         if not res or not res.get("es_convocatoria_abierta"):
             print("  -> Descartado (no es convocatoria abierta de pintura)")
