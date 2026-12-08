@@ -17,13 +17,14 @@ HEADERS_WEB = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 }
 
-MAX_ANALISIS_IA = 10
+MAX_ANALISIS_IA = 12
 
 PATRONES_DESCARTAR = (
     "/fallo-",
     "/fallos-",
     "/finalizado-",
     "/finalizados-",
+    "/publica-un-fallo",
     "/ganador",
     "/ganadores",
     "/resultado",
@@ -50,17 +51,17 @@ ZONAS_DESTACADAS = {
 }
 
 RSS_FUENTES = [
-    ("https://www.deconcursos.com/categoria/pintura/feed/", "pintura_seca"),
-    ("https://www.bing.com/news/search?q=%22pintura+r%C3%A1pida%22+(Galicia+OR+Asturias+OR+Zamora+OR+Le%C3%B3n+OR+Coru%C3%B1a+OR+Lugo+OR+Ourense+OR+Pontevedra)+bases&format=rss&mkt=es-ES", "pintura_rapida"),
-    ("https://www.bing.com/news/search?q=%22certamen+de+pintura%22+OR+%22premio+de+pintura%22+bases+2027&format=rss&mkt=es-ES", "pintura_seca"),
-    ("https://www.bing.com/news/search?q=%22painting+prize%22+OR+%22painting+competition%22+%22open+call%22+2027&format=rss&mkt=en-US", "pintura_seca"),
+    ("https://www.deconcursos.com/feed/", "pintura_seca"),
+    ("https://www.bing.com/news/search?q=%22pintura+rapida%22+convocatoria+bases&format=rss&mkt=es-ES", "pintura_rapida"),
+    ("https://www.bing.com/news/search?q=%22certamen+de+pintura%22+convocatoria+bases&format=rss&mkt=es-ES", "pintura_seca"),
+    ("https://www.bing.com/news/search?q=%22premio+de+pintura%22+convocatoria+bases&format=rss&mkt=es-ES", "pintura_seca"),
 ]
 
 PAGINAS_LISTADO = [
-    ("https://www.mundoarti.com/concursos/pintura/", "pintura_seca", ["/concursos/"]),
+    ("https://www.mundoarti.com/v1/concursos/categoria/pintura", "pintura_seca", ["/concursos/"]),
+    ("https://www.elcaballete.com/concursos", "pintura_rapida", ["/concursos/"]),
     ("https://pinturarapida.net/", "pintura_rapida", ["pinturarapida.net/"]),
-    ("https://www.elcaballete.com/concursos", "pintura_rapida", ["elcaballete.com/"]),
-    ("https://www.pinturaes.com/concursos", "pintura_seca", ["pinturaes.com/"]),
+    ("https://www.pinturaes.com/concursos", "pintura_seca", ["/concursos/"]),
 ]
 
 
@@ -130,12 +131,17 @@ def extraer_texto_pagina(url, fallback_texto=""):
         return fallback_texto, url
 
 
-def parece_convocatoria_vigente(texto, url):
+def parece_convocatoria_pintura(texto, url):
     t = normalizar(texto + " " + url)
-    tiene_pintura = any(p in t for p in ("pintura", "acuarela", "oleo", "acrilico", "lienzo", "painting", "watercolor"))
-    tiene_bases = any(b in t for b in ("bases", "inscripcion", "premio", "premios", "convocatoria", "certamen", "plazo", "sellado", "open call", "deadline", "prize"))
-    tiene_anio = bool(re.search(r"202[6-8]", t))
-    return tiene_pintura and tiene_bases and tiene_anio
+    tiene_pintura = any(p in t for p in (
+        "pintura", "acuarela", "oleo", "acrilico", "lienzo",
+        "artes plasticas", "painting", "watercolor"
+    ))
+    tiene_convocatoria = any(b in t for b in (
+        "bases", "inscripcion", "premio", "premios", "convocatoria",
+        "certamen", "plazo", "sellado", "concurso", "open call", "prize"
+    ))
+    return tiene_pintura and tiene_convocatoria
 
 
 def recolectar_candidatos():
@@ -148,7 +154,7 @@ def recolectar_candidatos():
         try:
             r = requests.get(rss_url, headers=HEADERS_WEB, timeout=15)
             feed = feedparser.parse(r.content)
-            for entry in feed.entries[:15]:
+            for entry in feed.entries[:20]:
                 link = limpiar_url_redireccion(entry.get("link", ""))
                 if not link or link in vistos:
                     continue
@@ -158,6 +164,8 @@ def recolectar_candidatos():
                     continue
                 titulo = entry.get("title", "")
                 resumen = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True)
+                if not parece_convocatoria_pintura(f"{titulo} {resumen}", link):
+                    continue
                 candidatos.append({
                     "url": link,
                     "pista_modalidad": pista,
@@ -168,7 +176,7 @@ def recolectar_candidatos():
         except Exception as e:
             print(f"Aviso leyendo RSS #{idx}: {e}")
 
-    for list_url, pista, dominios_ok in PAGINAS_LISTADO:
+    for list_url, pista, filtros_href in PAGINAS_LISTADO:
         añadidos = 0
         try:
             r = requests.get(list_url, headers=HEADERS_WEB, timeout=15)
@@ -181,7 +189,7 @@ def recolectar_candidatos():
                 href = urllib.parse.urljoin(base, a["href"]).split("#")[0].split("?")[0]
                 if href.rstrip("/") == list_url.rstrip("/"):
                     continue
-                if not any(d in href for d in dominios_ok):
+                if not any(f in href for f in filtros_href):
                     continue
                 if href in vistos:
                     continue
@@ -190,7 +198,7 @@ def recolectar_candidatos():
                     descartadas_url += 1
                     continue
                 texto_link = a.get_text(" ", strip=True)
-                if len(texto_link) < 12:
+                if len(texto_link) < 6:
                     continue
                 candidatos.append({
                     "url": href,
@@ -198,7 +206,7 @@ def recolectar_candidatos():
                     "fallback": texto_link
                 })
                 añadidos += 1
-                if añadidos >= 20:
+                if añadidos >= 25:
                     break
             print(f"Listado {list_url}: +{añadidos} enlaces")
         except Exception as e:
@@ -323,7 +331,7 @@ def main():
         texto, url_final = extraer_texto_pagina(cand["url"], cand["fallback"])
         if url_final in existentes or es_url_descartable(url_final):
             continue
-        if len(texto.strip()) < 150 or not parece_convocatoria_vigente(texto, url_final):
+        if len(texto.strip()) < 120 or not parece_convocatoria_pintura(texto, url_final):
             descartados_texto += 1
             continue
 
@@ -369,7 +377,7 @@ def main():
             marca = "⭐ DESTACADO" if registro["destacado"] else "✅"
             print(f"  {marca} Guardado: {registro['titulo']} ({registro['modalidad']} · {registro['provincia']})")
 
-    print(f"Descartados gratis por texto sin bases/fecha: {descartados_texto}")
+    print(f"Descartados gratis por texto sin bases/pintura: {descartados_texto}")
     print(f"Proceso terminado. Nuevos guardados hoy: {guardados}")
 
 
