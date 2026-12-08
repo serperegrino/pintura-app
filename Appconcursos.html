@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pintura Rápida · Alertas</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 20px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .controls {
+      padding: 12px 16px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+      background: white;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .fav-panel {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .fav-panel.open { display: block; }
+
+    .fav-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      background: white;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip.selected {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .list {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .card-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .date-box {
+      min-width: 54px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .date-day { font-size: 1.2rem; line-height: 1.1; }
+    .date-month { font-size: 0.72rem; text-transform: uppercase; }
+
+    .card-info { flex: 1; min-width: 0; }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .card-loc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-prize { background: var(--green-soft); color: var(--green); }
+    .badge-soon { background: var(--amber-soft); color: var(--amber); }
+    .badge-cancel { background: var(--red-soft); color: var(--red); }
+    .badge-tech { background: #f1f5f9; color: #475569; }
+
+    .details-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .details {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.86rem;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .details.open { display: flex; }
+
+    .detail-row strong { color: var(--text); }
+    .detail-row span { color: var(--muted); }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .action-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .btn-bases { background: var(--primary); color: white; }
+    .btn-map { background: #e2e8f0; color: var(--text); }
+
+    .status-box {
+      margin: 20px 16px;
+      padding: 18px;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .status-error {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: var(--red);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>🎨 Pintura Rápida</h1>
+      <p>Certámenes al aire libre</p>
+    </header>
+
+    <div class="controls">
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Buscar pueblo o concurso..." />
+        <select id="provinceSelect">
+          <option value="">Todas las provincias</option>
+        </select>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabAll">📅 Todos</button>
+        <button class="tab-btn" id="tabFavs">⭐ Mis provincias (<span id="favCount">0</span>)</button>
+      </div>
+
+      <div class="fav-panel" id="favPanel">
+        <div class="fav-title">Pulsa tus provincias favoritas para filtrar rápido:</div>
+        <div class="chips" id="favChips"></div>
+      </div>
+    </div>
+
+    <div id="statusBox" class="status-box">Cargando concursos...</div>
+    <div id="contestList" class="list"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://dsavywxrtcctdxhezibj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_iNddqaFeYjhoAMrQymbB_A_zZe5gPGf";
+
+    const statusBox = document.getElementById("statusBox");
+    const contestList = document.getElementById("contestList");
+    const searchInput = document.getElementById("searchInput");
+    const provinceSelect = document.getElementById("provinceSelect");
+    const tabAll = document.getElementById("tabAll");
+    const tabFavs = document.getElementById("tabFavs");
+    const favPanel = document.getElementById("favPanel");
+    const favChips = document.getElementById("favChips");
+    const favCount = document.getElementById("favCount");
+
+    let allContests = [];
+    let onlyFavs = false;
+    let favProvinces = JSON.parse(localStorage.getItem("favProvinces") || "[]");
+
+    const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return null;
+      const parts = dateStr.split("-").map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function daysUntil(dateStr) {
+      const target = parseLocalDate(dateStr);
+      if (!target) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatPrize(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (/^\d+$/.test(str)) {
+        return Number(str).toLocaleString("es-ES") + " €";
+      }
+      return str.includes("€") ? str : str + " €";
+    }
+
+    function safeUrl(url) {
+      if (!url) return "";
+      const trimmed = url.trim();
+      if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function updateFavUI(provinces) {
+      favCount.textContent = favProvinces.length;
+      favChips.innerHTML = "";
+      provinces.forEach(prov => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (favProvinces.includes(prov) ? " selected" : "");
+        btn.textContent = prov;
+        btn.onclick = () => {
+          if (favProvinces.includes(prov)) {
+            favProvinces = favProvinces.filter(p => p !== prov);
+          } else {
+            favProvinces.push(prov);
+          }
+          localStorage.setItem("favProvinces", JSON.stringify(favProvinces));
+          updateFavUI(provinces);
+          render();
+        };
+        favChips.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const query = searchInput.value.toLowerCase().trim();
+      const selectedProv = provinceSelect.value;
+
+      const filtered = allContests.filter(c => {
+        const text = `${c.titulo || ""} ${c.localidad || ""} ${c.provincia || ""}`.toLowerCase();
+        const matchQuery = !query || text.includes(query);
+        const matchProv = !selectedProv || c.provincia === selectedProv;
+        const matchFav = !onlyFavs || favProvinces.length === 0 || favProvinces.includes(c.provincia);
+        return matchQuery && matchProv && matchFav;
+      });
+
+      contestList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        statusBox.style.display = "block";
+        statusBox.className = "status-box";
+        statusBox.textContent = allContests.length === 0
+          ? "Todavía no hay concursos en tu tabla de Supabase."
+          : "No hay concursos que coincidan con esos filtros.";
+        return;
+      }
+
+      statusBox.style.display = "none";
+
+      filtered.forEach((c, idx) => {
+        const d = parseLocalDate(c.fecha_concurso);
+        const day = d ? d.getDate() : "--";
+        const month = d ? MESES[d.getMonth()] : "";
+        const daysLeft = daysUntil(c.fecha_concurso);
+        const deadlineLeft = daysUntil(c.fecha_limite_inscripcion);
+        const isCancelled = (c.estado || "").toLowerCase().includes("cancel");
+
+        let badgesHtml = "";
+        if (isCancelled) {
+          badgesHtml += `<span class="badge badge-cancel">❌ Cancelado</span>`;
+        }
+        if (c.primer_premio) {
+          badgesHtml += `<span class="badge badge-prize">🏆 1º: ${escapeHtml(formatPrize(c.primer_premio))}</span>`;
+        }
+        if (daysLeft !== null && daysLeft >= 0 && daysLeft <= 7) {
+          badgesHtml += `<span class="badge badge-soon">⏰ ${daysLeft === 0 ? "¡Es hoy!" : `En ${daysLeft} días`}</span>`;
+        }
+        if (deadlineLeft !== null && deadlineLeft >= 0 && deadlineLeft <= 5) {
+          badgesHtml += `<span class="badge badge-soon">📝 Cierra insc. en ${deadlineLeft}d</span>`;
+        }
+        if (c.tecnica) {
+          badgesHtml += `<span class="badge badge-tech">🎨 ${escapeHtml(c.tecnica)}</span>`;
+        }
+
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((c.localidad || "") + ", " + (c.provincia || "") + ", España")}`;
+        const basesUrl = c.bases ? safeUrl(c.bases) : "";
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="date-box">
+              <div class="date-day">${day}</div>
+              <div class="date-month">${month}</div>
+            </div>
+            <div class="card-info">
+              <div class="card-title">${escapeHtml(c.titulo || "Certamen sin título")}</div>
+              <div class="card-loc">📍 ${escapeHtml(c.localidad || "")} (${escapeHtml(c.provincia || "")})</div>
+            </div>
+          </div>
+
+          <div class="badges">${badgesHtml}</div>
+
+          <button class="details-btn" onclick="toggleDetails('det-${idx}', this)">Ver horarios y bases ▾</button>
+
+          <div class="details" id="det-${idx}">
+            ${c.horario_sellado ? `<div class="detail-row"><strong>🕒 Sellado:</strong> <span>${escapeHtml(c.horario_sellado)}</span></div>` : ""}
+            ${c.horario_entrega ? `<div class="detail-row"><strong>🏁 Entrega:</strong> <span>${escapeHtml(c.horario_entrega)}</span></div>` : ""}
+            ${c.premios_detalles ? `<div class="detail-row"><strong>🏅 Premios:</strong> <span>${escapeHtml(c.premios_detalles)}</span></div>` : ""}
+            ${c.medidas_soporte ? `<div class="detail-row"><strong>🖼️ Soporte:</strong> <span>${escapeHtml(c.medidas_soporte)}</span></div>` : ""}
+            ${c.fecha_limite_inscripcion ? `<div class="detail-row"><strong>📅 Límite inscripción:</strong> <span>${escapeHtml(c.fecha_limite_inscripcion)}</span></div>` : ""}
+
+            <div class="actions">
+              <a class="action-link btn-map" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>
+              ${basesUrl ? `<a class="action-link btn-bases" href="${escapeHtml(basesUrl)}" target="_blank" rel="noopener">📄 Ver bases</a>` : ""}
+            </div>
+          </div>
+        `;
+        contestList.appendChild(card);
+      });
+    }
+
+    window.toggleDetails = function(id, btn) {
+      const el = document.getElementById(id);
+      const isOpen = el.classList.toggle("open");
+      btn.textContent = isOpen ? "Ocultar detalles ▴" : "Ver horarios y bases ▾";
+    };
+
+    tabAll.onclick = () => {
+      onlyFavs = false;
+      tabAll.classList.add("active");
+      tabFavs.classList.remove("active");
+      favPanel.classList.remove("open");
+      render();
+    };
+
+    tabFavs.onclick = () => {
+      onlyFavs = true;
+      tabFavs.classList.add("active");
+      tabAll.classList.remove("active");
+      favPanel.classList.add("open");
+      render();
+    };
+
+    searchInput.addEventListener("input", render);
+    provinceSelect.addEventListener("change", render);
+
+    async function init() {
+      try {
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const { data, error } = await sb
+          .from("concursos")
+          .select("*")
+          .order("fecha_concurso", { ascending: true });
+
+        if (error) throw error;
+
+        allContests = data || [];
+        const provinces = [...new Set(allContests.map(c => c.provincia).filter(Boolean))].sort();
+
+        provinces.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p;
+          opt.textContent = p;
+          provinceSelect.appendChild(opt);
+        });
+
+        updateFavUI(provinces);
+        render();
+      } catch (err) {
+        statusBox.className = "status-box status-error";
+        statusBox.innerHTML = "❌ Error al conectar con Supabase:<br><small>" + escapeHtml(err.message || JSON.stringify(err)) + "</small>";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
