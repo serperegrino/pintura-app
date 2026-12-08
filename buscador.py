@@ -32,29 +32,44 @@ PATRONES_DESCARTAR = (
     "__trashed",
     "/tag/",
     "/category/",
+    "/categoria/",
     "/autor/",
     "/author/",
+    "/contacto",
+    "/aviso-legal",
+    "/politica-",
 )
 
 ZONAS_DESTACADAS = {
     "galicia", "a coruna", "la coruna", "coruna", "lugo",
     "ourense", "orense", "pontevedra", "asturias", "oviedo",
-    "gijon", "zamora", "leon"
+    "gijon", "aviles", "zamora", "leon", "ponferrada", "bierzo"
 }
 
 RSS_FUENTES = [
+    # 1. PRIORIDAD: Pintura rápida en Galicia, Asturias, Zamora y León (Google News + Bing)
+    ("https://news.google.com/rss/search?q=%22pintura+r%C3%A1pida%22+(Galicia+OR+Coru%C3%B1a+OR+Lugo+OR+Ourense+OR+Pontevedra+OR+Asturias+OR+Zamora+OR+Le%C3%B3n)&hl=es&gl=ES&ceid=ES:es", "pintura_rapida"),
+    ("https://news.google.com/rss/search?q=%22pintura+al+aire+libre%22+(Galicia+OR+Coru%C3%B1a+OR+Lugo+OR+Ourense+OR+Pontevedra+OR+Asturias+OR+Zamora+OR+Le%C3%B3n)&hl=es&gl=ES&ceid=ES:es", "pintura_rapida"),
     ("https://www.bing.com/news/search?q=%22pintura+r%C3%A1pida%22+(Galicia+OR+Asturias+OR+Zamora+OR+Le%C3%B3n+OR+Coru%C3%B1a+OR+Lugo+OR+Ourense+OR+Pontevedra)&format=rss&mkt=es-ES", "pintura_rapida"),
-    ("https://www.bing.com/news/search?q=%22pintura+r%C3%A1pida%22+OR+%22pintura+al+aire+libre%22+concurso+Espa%C3%B1a&format=rss&mkt=es-ES", "pintura_rapida"),
-    ("https://pinturarapida.net/feed/", "pintura_rapida"),
-    ("https://www.bing.com/news/search?q=%22certamen+de+pintura%22+OR+%22premio+de+pintura%22+convocatoria+bases+Espa%C3%B1a&format=rss&mkt=es-ES", "pintura_seca"),
-    ("https://www.deconcursos.com/feed/", "mixta"),
-    ("https://www.bing.com/news/search?q=%22concurso+internacional+de+pintura%22+OR+%22bienal+de+pintura%22+convocatoria&format=rss", "pintura_seca"),
-    ("https://www.bing.com/news/search?q=%22painting+competition%22+OR+%22painting+prize%22+%22open+call%22+OR+%22call+for+entries%22&format=rss&mkt=en-US", "pintura_seca"),
+
+    # 2. Pintura rápida resto de España
+    ("https://news.google.com/rss/search?q=%22concurso+de+pintura+r%C3%A1pida%22+OR+%22certamen+de+pintura+r%C3%A1pida%22+bases&hl=es&gl=ES&ceid=ES:es", "pintura_rapida"),
+
+    # 3. Concursos de pintura seca nacionales (España)
+    ("https://news.google.com/rss/search?q=%22certamen+de+pintura%22+OR+%22premio+de+pintura%22+bases+convocatoria+Espa%C3%B1a&hl=es&gl=ES&ceid=ES:es", "pintura_seca"),
+    ("https://news.google.com/rss/search?q=%22concurso+nacional+de+pintura%22+OR+%22sal%C3%B3n+de+oto%C3%B1o%22+pintura+bases&hl=es&gl=ES&ceid=ES:es", "pintura_seca"),
+    ("https://www.deconcursos.com/categoria/pintura/feed/", "pintura_seca"),
+
+    # 4. Concursos de pintura seca internacionales
+    ("https://news.google.com/rss/search?q=%22concurso+internacional+de+pintura%22+OR+%22bienal+internacional+de+pintura%22+bases&hl=es&gl=ES&ceid=ES:es", "pintura_seca"),
+    ("https://news.google.com/rss/search?q=%22international+painting+competition%22+OR+%22painting+prize%22+%22open+call%22&hl=en&gl=US&ceid=US:en", "pintura_seca"),
 ]
 
 PAGINAS_LISTADO = [
-    ("https://www.elcaballete.com/concursos", "pintura_rapida"),
-    ("https://www.pinturaes.com/concursos", "pintura_seca"),
+    ("https://pinturarapida.net/", "pintura_rapida", ["pinturarapida.net/20"]),
+    ("https://www.deconcursos.com/categoria/pintura/", "pintura_seca", ["deconcursos.com/"]),
+    ("https://www.elcaballete.com/concursos", "pintura_rapida", ["/concursos/"]),
+    ("https://www.pinturaes.com/concursos", "pintura_seca", ["/concursos/"]),
 ]
 
 
@@ -102,7 +117,7 @@ def obtener_urls_existentes():
         raise
 
 
-def limpiar_url_bing(link):
+def limpiar_url_redireccion(link):
     if "bing.com/news/apiclick" in link:
         parsed = urllib.parse.urlparse(link)
         params = urllib.parse.parse_qs(parsed.query)
@@ -113,16 +128,17 @@ def limpiar_url_bing(link):
 
 def extraer_texto_pagina(url, fallback_texto=""):
     try:
-        r = requests.get(url, headers=HEADERS_WEB, timeout=15)
+        r = requests.get(url, headers=HEADERS_WEB, timeout=15, allow_redirects=True)
         if r.status_code != 200:
-            return fallback_texto
+            return fallback_texto, url
+        url_final = r.url or url
         soup = BeautifulSoup(r.text, "html.parser")
         for tag in soup(["script", "style", "nav", "footer", "header"]):
             tag.decompose()
         texto = " ".join(soup.get_text(" ", strip=True).split())
-        return texto[:7000] if len(texto) > 150 else fallback_texto
+        return (texto[:7000] if len(texto) > 150 else fallback_texto), url_final
     except Exception:
-        return fallback_texto
+        return fallback_texto, url
 
 
 def recolectar_candidatos():
@@ -130,13 +146,14 @@ def recolectar_candidatos():
     vistos = set()
     descartadas_url = 0
 
-    for rss_url, pista in RSS_FUENTES:
+    for idx, (rss_url, pista) in enumerate(RSS_FUENTES, start=1):
+        añadidos_fuente = 0
         try:
             r = requests.get(rss_url, headers=HEADERS_WEB, timeout=15)
             feed = feedparser.parse(r.content)
             for entry in feed.entries[:15]:
                 raw_link = entry.get("link", "")
-                link = limpiar_url_bing(raw_link)
+                link = limpiar_url_redireccion(raw_link)
                 if not link or link in vistos:
                     continue
                 vistos.add(link)
@@ -150,30 +167,41 @@ def recolectar_candidatos():
                     "pista_modalidad": pista,
                     "fallback": f"{titulo}\n{resumen}"
                 })
+                añadidos_fuente += 1
+            print(f"RSS #{idx} ({pista}): +{añadidos_fuente} enlaces")
         except Exception as e:
-            print(f"Aviso leyendo RSS {rss_url}: {e}")
+            print(f"Aviso leyendo RSS #{idx}: {e}")
 
-    for list_url, pista in PAGINAS_LISTADO:
+    for list_url, pista, filtros_href in PAGINAS_LISTADO:
+        añadidos_web = 0
         try:
             r = requests.get(list_url, headers=HEADERS_WEB, timeout=15)
             if r.status_code != 200:
+                print(f"Listado {list_url}: HTTP {r.status_code}")
                 continue
             soup = BeautifulSoup(r.text, "html.parser")
             base = f"{urllib.parse.urlparse(list_url).scheme}://{urllib.parse.urlparse(list_url).netloc}"
             for a in soup.find_all("a", href=True):
                 href = urllib.parse.urljoin(base, a["href"]).split("#")[0]
-                if "/concursos/" in href and href not in vistos and not href.rstrip("/").endswith("/concursos"):
-                    vistos.add(href)
-                    if es_url_descartable(href):
-                        descartadas_url += 1
-                        continue
-                    candidatos.append({
-                        "url": href,
-                        "pista_modalidad": pista,
-                        "fallback": a.get_text(" ", strip=True)
-                    })
-                    if len(candidatos) >= 80:
-                        break
+                if href == list_url or href.rstrip("/") == list_url.rstrip("/"):
+                    continue
+                if not any(f in href for f in filtros_href):
+                    continue
+                if href in vistos:
+                    continue
+                vistos.add(href)
+                if es_url_descartable(href):
+                    descartadas_url += 1
+                    continue
+                candidatos.append({
+                    "url": href,
+                    "pista_modalidad": pista,
+                    "fallback": a.get_text(" ", strip=True)
+                })
+                añadidos_web += 1
+                if añadidos_web >= 20:
+                    break
+            print(f"Listado {list_url}: +{añadidos_web} enlaces")
         except Exception as e:
             print(f"Aviso leyendo listado {list_url}: {e}")
 
@@ -193,7 +221,7 @@ Analiza el siguiente texto y responde EXCLUSIVAMENTE con un objeto JSON válido 
   "es_convocatoria_abierta": boolean,
   "titulo": string,
   "modalidad": "pintura_rapida" o "pintura_seca",
-  "pais": string (ej. "España", "Portugal", "Reino Unido", "Internacional"),
+  "pais": string (ej. "España", "Portugal", "Reino Unido", "Francia", "Internacional"),
   "fecha_concurso": "YYYY-MM-DD" o null,
   "fecha_limite_inscripcion": "YYYY-MM-DD" o null,
   "localidad": string o null,
@@ -209,9 +237,9 @@ Analiza el siguiente texto y responde EXCLUSIVAMENTE con un objeto JSON válido 
 }}
 
 Reglas estrictas:
-1. Pon "es_convocatoria_abierta": true SOLO si se trata de una convocatoria de concurso o premio de pintura vigente o futuro (cuya fecha o plazo sea igual o posterior a {hoy}).
-2. Pon false si es una noticia sobre ganadores pasados ("ganó el certamen"), una exposición sin concurso, un curso/taller, o un concurso de otra disciplina sin pintura (literatura, fotografía, escultura pura).
-3. "pintura_rapida" = pintura al aire libre en una jornada (con sellado de lienzos). "pintura_seca" = pintura de estudio, certámenes nacionales/internacionales o bienales de pintura tradicional.
+1. Pon "es_convocatoria_abierta": true SOLO si se trata de una convocatoria de concurso, certamen, bienal o premio de pintura vigente o futuro (cuya fecha o plazo sea igual o posterior a {hoy}).
+2. Pon false si es una noticia sobre ganadores pasados ("ganó el certamen", "fallo del jurado"), una exposición sin concurso, un curso/taller, o un concurso de otra disciplina sin pintura (literatura, fotografía, escultura pura).
+3. "pintura_rapida" = pintura al aire libre en una jornada (con sellado de lienzos/soportes). "pintura_seca" = pintura de estudio, certámenes nacionales o internacionales, premios de pintura o bienales.
 4. En España escribe la provincia limpia (ej: "A Coruña", "Lugo", "Ourense", "Pontevedra", "Asturias", "Zamora", "León", "Madrid").
 
 Texto:
@@ -294,13 +322,15 @@ def main():
         if procesados >= MAX_NUEVOS_POR_EJECUCION:
             break
 
-        texto = extraer_texto_pagina(cand["url"], cand["fallback"])
+        texto, url_final = extraer_texto_pagina(cand["url"], cand["fallback"])
+        if url_final in existentes or es_url_descartable(url_final):
+            continue
         if len(texto.strip()) < 80:
             continue
 
         procesados += 1
-        print(f"[{procesados}] Analizando: {cand['url']}")
-        res = analizar_con_gemini(texto, cand["url"], cand["pista_modalidad"])
+        print(f"[{procesados}] Analizando: {url_final}")
+        res = analizar_con_gemini(texto, url_final, cand["pista_modalidad"])
 
         time.sleep(8)
 
@@ -328,14 +358,15 @@ def main():
             "premios_detalles": res.get("premios_detalles"),
             "medidas_soporte": res.get("medidas_soporte"),
             "tecnica": res.get("tecnica"),
-            "bases": res.get("bases") or cand["url"],
+            "bases": res.get("bases") or url_final,
             "estado": "activo",
             "destacado": es_destacado(res),
-            "fuente_url": cand["url"],
+            "fuente_url": url_final,
         }
 
         if guardar_en_supabase(registro):
             guardados += 1
+            existentes.add(url_final)
             marca = "⭐ DESTACADO" if registro["destacado"] else "✅"
             print(f"  {marca} Guardado: {registro['titulo']} ({registro['modalidad']} · {registro['provincia']})")
 
