@@ -8,9 +8,9 @@ import feedparser
 import requests
 from bs4 import BeautifulSoup
 
-SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
-SUPABASE_SECRET_KEY = os.environ["SUPABASE_SECRET_KEY"]
-GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+SUPABASE_URL = os.environ["SUPABASE_URL"].strip().rstrip("/")
+SUPABASE_SECRET_KEY = os.environ["SUPABASE_SECRET_KEY"].strip()
+GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
 
 HEADERS_WEB = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
@@ -50,6 +50,7 @@ def normalizar(texto):
 def supabase_headers():
     headers = {
         "apikey": SUPABASE_SECRET_KEY,
+        "Accept": "application/json",
         "Content-Type": "application/json",
         "User-Agent": "PinturaAppBot/1.0",
     }
@@ -59,10 +60,21 @@ def supabase_headers():
 
 
 def obtener_urls_existentes():
+    if ".supabase.co" not in SUPABASE_URL:
+        raise RuntimeError(
+            f"SUPABASE_URL incorrecta ('{SUPABASE_URL}'). Debe ser https://dsavywxrtcctdxhezibj.supabase.co"
+        )
     url = f"{SUPABASE_URL}/rest/v1/concursos?select=fuente_url&fuente_url=not.is.null"
     r = requests.get(url, headers=supabase_headers(), timeout=20)
+    print(f"Supabase GET status={r.status_code}, type={r.headers.get('content-type')}")
     r.raise_for_status()
-    return {row["fuente_url"] for row in r.json() if row.get("fuente_url")}
+    if not r.text.strip():
+        return set()
+    try:
+        return {row["fuente_url"] for row in r.json() if row.get("fuente_url")}
+    except Exception:
+        print(f"Respuesta inesperada de Supabase: {r.text[:400]}")
+        raise
 
 
 def limpiar_url_bing(link):
@@ -180,10 +192,14 @@ Texto:
             "temperature": 0.1
         }
     }
+    headers_ai = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY,
+    }
 
     for modelo in modelos:
-        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={GEMINI_API_KEY}"
-        r = requests.post(endpoint, json=payload, timeout=30)
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
+        r = requests.post(endpoint, headers=headers_ai, json=payload, timeout=30)
         if r.status_code == 200:
             data = r.json()
             raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
