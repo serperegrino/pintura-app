@@ -41,10 +41,69 @@
       padding-bottom: 40px;
     }
 
+    .lock-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 390px;
+      background: white;
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.22);
+      text-align: center;
+    }
+
+    .lock-icon { font-size: 2.5rem; margin-bottom: 8px; }
+    .lock-card h2 { font-size: 1.25rem; margin-bottom: 6px; color: var(--text); }
+    .lock-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
+
+    .lock-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .lock-input:focus { border-color: var(--primary); }
+
+    .lock-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lock-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .lock-msg {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--red);
+      min-height: 18px;
+    }
+
     .app-container {
       max-width: 540px;
       margin: 0 auto;
       min-height: 100vh;
+      display: none;
     }
 
     header {
@@ -184,7 +243,7 @@
       gap: 8px;
     }
 
-    input[type="text"], select {
+    .controls input[type="text"], select {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border);
@@ -195,7 +254,7 @@
       outline: none;
     }
 
-    input[type="text"]:focus, select:focus {
+    .controls input[type="text"]:focus, select:focus {
       border-color: var(--primary);
       background: white;
     }
@@ -401,7 +460,18 @@
   </style>
 </head>
 <body>
-  <div class="app-container">
+  <div id="lockScreen" class="lock-wrap">
+    <div class="lock-card">
+      <div class="lock-icon">🎨🔒</div>
+      <h2>Acceso Privado</h2>
+      <p>Introduce tu código personal de invitación. Solo es válido para un único dispositivo.</p>
+      <input type="text" id="codeInput" class="lock-input" placeholder="EJ: AMIGO-101" autocomplete="off" />
+      <button id="unlockBtn" class="lock-btn">Desbloquear App</button>
+      <div id="lockMsg" class="lock-msg">Comprobando acceso...</div>
+    </div>
+  </div>
+
+  <div id="appMain" class="app-container">
     <header>
       <div class="header-top">
         <h1>🎨 Concursos de Pintura</h1>
@@ -451,7 +521,19 @@
     const SUPABASE_KEY = "sb_publishable_iNddqaFeYjhoAMrQymbB_A_zZe5gPGf";
     const ONESIGNAL_APP_ID = "0181a74d-3da9-425e-9c8b-7424f2dd04f2";
 
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const lockScreen = document.getElementById("lockScreen");
+    const appMain = document.getElementById("appMain");
+    const codeInput = document.getElementById("codeInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const lockMsg = document.getElementById("lockMsg");
     const pushBtn = document.getElementById("pushBtn");
+
+    let osError = "";
+    pushBtn.onclick = () => {
+      alert(osError ? "❌ Error OneSignal:\n" + osError : "⏳ Cargando alertas... espera 2 segundos y vuelve a pulsar.");
+    };
 
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
@@ -463,7 +545,7 @@
         });
 
         const updatePushBtn = () => {
-          const optedIn = OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn;
+          const optedIn = Boolean(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
           if (optedIn) {
             pushBtn.textContent = "🔔 Alertas ON";
             pushBtn.classList.add("on");
@@ -475,22 +557,32 @@
 
         updatePushBtn();
         OneSignal.User.PushSubscription.addEventListener("change", updatePushBtn);
+        OneSignal.Notifications.addEventListener("permissionChange", () => setTimeout(updatePushBtn, 800));
 
         pushBtn.onclick = async () => {
-          if (!OneSignal.Notifications.isPushSupported()) {
-            alert("Para activar notificaciones en iPhone: abre el enlace en Safari, pulsa Compartir -> 'Añadir a pantalla de inicio', abre la app desde ese icono y vuelve a pulsar aquí.");
-            return;
+          try {
+            if (!OneSignal.Notifications.isPushSupported()) {
+              alert("En iPhone: abre el enlace en Safari, pulsa Compartir -> 'Añadir a pantalla de inicio', abre la app desde el icono y pulsa aquí.");
+              return;
+            }
+            if (typeof Notification !== "undefined" && Notification.permission === "denied") {
+              alert("Tienes bloqueadas las notificaciones para esta web. Toca el candado/ajustes junto a la barra de dirección y permite las notificaciones.");
+              return;
+            }
+            if (OneSignal.User.PushSubscription.optedIn) {
+              await OneSignal.User.PushSubscription.optOut();
+            } else {
+              await OneSignal.User.PushSubscription.optIn();
+              setTimeout(updatePushBtn, 1000);
+              setTimeout(updatePushBtn, 2500);
+            }
+            updatePushBtn();
+          } catch (err) {
+            alert("Error al activar alertas: " + (err && err.message ? err.message : String(err)));
           }
-          const optedIn = OneSignal.User.PushSubscription.optedIn;
-          if (optedIn) {
-            await OneSignal.User.PushSubscription.optOut();
-          } else {
-            await OneSignal.Notifications.requestPermission();
-            await OneSignal.User.PushSubscription.optIn();
-          }
-          updatePushBtn();
         };
       } catch (e) {
+        osError = e && e.message ? e.message : String(e);
         console.warn("OneSignal:", e);
       }
     });
@@ -762,9 +854,10 @@
     searchInput.addEventListener("input", render);
     provinceSelect.addEventListener("change", render);
 
-    async function init() {
+    async function cargarConcursos() {
+      lockScreen.style.display = "none";
+      appMain.style.display = "block";
       try {
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         const { data, error } = await sb
           .from("concursos")
           .select("*")
@@ -775,6 +868,7 @@
         allContests = data || [];
         const provinces = [...new Set(allContests.map(c => c.provincia).filter(Boolean))].sort();
 
+        provinceSelect.innerHTML = '<option value="">Todas las provincias</option>';
         provinces.forEach(p => {
           const opt = document.createElement("option");
           opt.value = p;
@@ -787,6 +881,60 @@
       } catch (err) {
         statusBox.className = "status-box status-error";
         statusBox.innerHTML = "❌ Error al conectar con Supabase:<br><small>" + escapeHtml(err.message || JSON.stringify(err)) + "</small>";
+      }
+    }
+
+    async function canjearYEntrar() {
+      const codigo = codeInput.value.trim();
+      if (!codigo) {
+        lockMsg.textContent = "Escribe tu código de invitación.";
+        return;
+      }
+      unlockBtn.disabled = true;
+      lockMsg.style.color = "#64748b";
+      lockMsg.textContent = "Validando código...";
+
+      try {
+        const { data: sessData } = await sb.auth.getSession();
+        if (!sessData.session) {
+          const { error: authErr } = await sb.auth.signInAnonymously();
+          if (authErr) throw authErr;
+        }
+        const { data: ok, error: rpcErr } = await sb.rpc("canjear_codigo", { p_codigo: codigo });
+        if (rpcErr) throw rpcErr;
+
+        if (ok === true) {
+          await cargarConcursos();
+        } else {
+          lockMsg.style.color = "#dc2626";
+          lockMsg.textContent = "❌ Código inválido, desactivado o ya usado en otro dispositivo.";
+        }
+      } catch (err) {
+        lockMsg.style.color = "#dc2626";
+        lockMsg.textContent = "❌ Error: " + (err.message || "No se pudo validar.");
+      } finally {
+        unlockBtn.disabled = false;
+      }
+    }
+
+    unlockBtn.onclick = canjearYEntrar;
+    codeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") canjearYEntrar();
+    });
+
+    async function init() {
+      try {
+        const { data: sessData } = await sb.auth.getSession();
+        if (sessData.session) {
+          const { data: ok } = await sb.rpc("tengo_acceso");
+          if (ok === true) {
+            await cargarConcursos();
+            return;
+          }
+        }
+        lockMsg.textContent = "";
+      } catch (e) {
+        lockMsg.textContent = "";
       }
     }
 
