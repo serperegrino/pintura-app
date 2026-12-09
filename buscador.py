@@ -17,78 +17,97 @@ HEADERS_WEB = {
     "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
 }
 
-PROVINCIAS_COMUNIDAD = {
-    "a coruna": ("A Coruña", "Galicia"),
-    "la coruna": ("A Coruña", "Galicia"),
-    "coruna": ("A Coruña", "Galicia"),
-    "lugo": ("Lugo", "Galicia"),
-    "ourense": ("Ourense", "Galicia"),
-    "orense": ("Ourense", "Galicia"),
-    "pontevedra": ("Pontevedra", "Galicia"),
-    "asturias": ("Asturias", "Principado de Asturias"),
-    "oviedo": ("Asturias", "Principado de Asturias"),
-    "gijon": ("Asturias", "Principado de Asturias"),
-    "aviles": ("Asturias", "Principado de Asturias"),
-    "zamora": ("Zamora", "Castilla y León"),
-    "leon": ("León", "Castilla y León"),
-    "ponferrada": ("León", "Castilla y León"),
-    "alava": ("Álava", "País Vasco"),
-    "araba": ("Álava", "País Vasco"),
-    "albacete": ("Albacete", "Castilla-La Mancha"),
-    "alicante": ("Alicante", "Comunidad Valenciana"),
-    "almeria": ("Almería", "Andalucía"),
-    "avila": ("Ávila", "Castilla y León"),
-    "badajoz": ("Badajoz", "Extremadura"),
-    "islas baleares": ("Islas Baleares", "Islas Baleares"),
-    "mallorca": ("Islas Baleares", "Islas Baleares"),
-    "barcelona": ("Barcelona", "Cataluña"),
-    "burgos": ("Burgos", "Castilla y León"),
-    "caceres": ("Cáceres", "Extremadura"),
-    "cadiz": ("Cádiz", "Andalucía"),
-    "cantabria": ("Cantabria", "Cantabria"),
-    "santander": ("Cantabria", "Cantabria"),
-    "castellon": ("Castellón", "Comunidad Valenciana"),
-    "ciudad real": ("Ciudad Real", "Castilla-La Mancha"),
-    "cordoba": ("Córdoba", "Andalucía"),
+LUGAR_A_PROV_COM = {
+    # Galicia
+    "a coruna": ("A Coruña", "Galicia"), "la coruna": ("A Coruña", "Galicia"), "coruna": ("A Coruña", "Galicia"),
+    "santiago de compostela": ("A Coruña", "Galicia"), "ferrol": ("A Coruña", "Galicia"),
+    "carballo": ("A Coruña", "Galicia"), "betanzos": ("A Coruña", "Galicia"), "noia": ("A Coruña", "Galicia"),
+    "ortigueira": ("A Coruña", "Galicia"), "cambre": ("A Coruña", "Galicia"),
+    "lugo": ("Lugo", "Galicia"), "viveiro": ("Lugo", "Galicia"), "ribadeo": ("Lugo", "Galicia"),
+    "monforte de lemos": ("Lugo", "Galicia"), "sarria": ("Lugo", "Galicia"), "vilalba": ("Lugo", "Galicia"),
+    "begonte": ("Lugo", "Galicia"), "foz": ("Lugo", "Galicia"), "mondonedo": ("Lugo", "Galicia"),
+    "ourense": ("Ourense", "Galicia"), "orense": ("Ourense", "Galicia"), "verin": ("Ourense", "Galicia"),
+    "allariz": ("Ourense", "Galicia"), "ribadavia": ("Ourense", "Galicia"), "o carballino": ("Ourense", "Galicia"),
+    "pontevedra": ("Pontevedra", "Galicia"), "vigo": ("Pontevedra", "Galicia"), "vilagarcia": ("Pontevedra", "Galicia"),
+    "tui": ("Pontevedra", "Galicia"), "tuy": ("Pontevedra", "Galicia"), "baiona": ("Pontevedra", "Galicia"),
+    "sanxenxo": ("Pontevedra", "Galicia"), "marin": ("Pontevedra", "Galicia"), "cangas": ("Pontevedra", "Galicia"),
+    "cambados": ("Pontevedra", "Galicia"),
+    # Asturias
+    "asturias": ("Asturias", "Principado de Asturias"), "oviedo": ("Asturias", "Principado de Asturias"),
+    "gijon": ("Asturias", "Principado de Asturias"), "aviles": ("Asturias", "Principado de Asturias"),
+    "llanes": ("Asturias", "Principado de Asturias"), "ribadesella": ("Asturias", "Principado de Asturias"),
+    "luarca": ("Asturias", "Principado de Asturias"), "villaviciosa": ("Asturias", "Principado de Asturias"),
+    "cangas de onis": ("Asturias", "Principado de Asturias"), "cangas del narcea": ("Asturias", "Principado de Asturias"),
+    "mieres": ("Asturias", "Principado de Asturias"), "langreo": ("Asturias", "Principado de Asturias"),
+    "bueno": ("Asturias", "Principado de Asturias"),
+    # Zamora y León
+    "zamora": ("Zamora", "Castilla y León"), "benavente": ("Zamora", "Castilla y León"),
+    "toro": ("Zamora", "Castilla y León"), "puebla de sanabria": ("Zamora", "Castilla y León"),
+    "leon": ("León", "Castilla y León"), "ponferrada": ("León", "Castilla y León"),
+    "astorga": ("León", "Castilla y León"), "la baneza": ("León", "Castilla y León"),
+    "cacabelos": ("León", "Castilla y León"), "villafranca del bierzo": ("León", "Castilla y León"),
+    # Resto de España
+    "alava": ("Álava", "País Vasco"), "araba": ("Álava", "País Vasco"), "vitoria": ("Álava", "País Vasco"),
+    "albacete": ("Albacete", "Castilla-La Mancha"), "almansa": ("Albacete", "Castilla-La Mancha"),
+    "alicante": ("Alicante", "Comunidad Valenciana"), "onil": ("Alicante", "Comunidad Valenciana"),
+    "elche": ("Alicante", "Comunidad Valenciana"),
+    "almeria": ("Almería", "Andalucía"), "avila": ("Ávila", "Castilla y León"),
+    "badajoz": ("Badajoz", "Extremadura"), "fregenal de la sierra": ("Badajoz", "Extremadura"),
+    "fuente de cantos": ("Badajoz", "Extremadura"),
+    "islas baleares": ("Islas Baleares", "Islas Baleares"), "mallorca": ("Islas Baleares", "Islas Baleares"),
+    "palma": ("Islas Baleares", "Islas Baleares"),
+    "barcelona": ("Barcelona", "Cataluña"), "granollers": ("Barcelona", "Cataluña"),
+    "calldetenes": ("Barcelona", "Cataluña"), "sitges": ("Barcelona", "Cataluña"),
+    "burgos": ("Burgos", "Castilla y León"), "medina de pomar": ("Burgos", "Castilla y León"),
+    "caceres": ("Cáceres", "Extremadura"), "cadiz": ("Cádiz", "Andalucía"),
+    "cantabria": ("Cantabria", "Cantabria"), "santander": ("Cantabria", "Cantabria"), "santona": ("Cantabria", "Cantabria"),
+    "castellon": ("Castellón", "Comunidad Valenciana"), "alcora": ("Castellón", "Comunidad Valenciana"),
+    "ciudad real": ("Ciudad Real", "Castilla-La Mancha"), "tomelloso": ("Ciudad Real", "Castilla-La Mancha"),
+    "cordoba": ("Córdoba", "Andalucía"), "montoro": ("Córdoba", "Andalucía"),
     "cuenca": ("Cuenca", "Castilla-La Mancha"),
-    "girona": ("Girona", "Cataluña"),
-    "gerona": ("Girona", "Cataluña"),
-    "granada": ("Granada", "Andalucía"),
-    "guadalajara": ("Guadalajara", "Castilla-La Mancha"),
-    "guipuzcoa": ("Guipúzcoa", "País Vasco"),
-    "gipuzkoa": ("Guipúzcoa", "País Vasco"),
-    "huelva": ("Huelva", "Andalucía"),
-    "huesca": ("Huesca", "Aragón"),
-    "jaen": ("Jaén", "Andalucía"),
-    "la rioja": ("La Rioja", "La Rioja"),
-    "logrono": ("La Rioja", "La Rioja"),
-    "las palmas": ("Las Palmas", "Canarias"),
-    "lleida": ("Lleida", "Cataluña"),
-    "lerida": ("Lleida", "Cataluña"),
-    "madrid": ("Madrid", "Comunidad de Madrid"),
-    "malaga": ("Málaga", "Andalucía"),
-    "murcia": ("Murcia", "Región de Murcia"),
-    "navarra": ("Navarra", "Navarra"),
-    "pamplona": ("Navarra", "Navarra"),
-    "palencia": ("Palencia", "Castilla y León"),
-    "salamanca": ("Salamanca", "Castilla y León"),
-    "santa cruz de tenerife": ("Santa Cruz de Tenerife", "Canarias"),
-    "tenerife": ("Santa Cruz de Tenerife", "Canarias"),
+    "girona": ("Girona", "Cataluña"), "gerona": ("Girona", "Cataluña"),
+    "vila d'amer": ("Girona", "Cataluña"), "cellera de ter": ("Girona", "Cataluña"),
+    "la bisbal": ("Girona", "Cataluña"), "ripoll": ("Girona", "Cataluña"),
+    "granada": ("Granada", "Andalucía"), "guadalajara": ("Guadalajara", "Castilla-La Mancha"),
+    "guipuzcoa": ("Guipúzcoa", "País Vasco"), "gipuzkoa": ("Guipúzcoa", "País Vasco"), "donostia": ("Guipúzcoa", "País Vasco"),
+    "huelva": ("Huelva", "Andalucía"), "huesca": ("Huesca", "Aragón"),
+    "jaen": ("Jaén", "Andalucía"), "quesada": ("Jaén", "Andalucía"),
+    "la rioja": ("La Rioja", "La Rioja"), "logrono": ("La Rioja", "La Rioja"), "villamediana": ("La Rioja", "La Rioja"),
+    "las palmas": ("Las Palmas", "Canarias"), "lleida": ("Lleida", "Cataluña"), "lerida": ("Lleida", "Cataluña"),
+    "madrid": ("Madrid", "Comunidad de Madrid"), "chinchon": ("Madrid", "Comunidad de Madrid"),
+    "alcala de henares": ("Madrid", "Comunidad de Madrid"), "la cabrera": ("Madrid", "Comunidad de Madrid"),
+    "malaga": ("Málaga", "Andalucía"), "antequera": ("Málaga", "Andalucía"), "dcoop": ("Málaga", "Andalucía"),
+    "murcia": ("Murcia", "Región de Murcia"), "navarra": ("Navarra", "Navarra"), "pamplona": ("Navarra", "Navarra"),
+    "palencia": ("Palencia", "Castilla y León"), "carrion de los condes": ("Palencia", "Castilla y León"),
+    "salamanca": ("Salamanca", "Castilla y León"), "sancti-spiritus": ("Salamanca", "Castilla y León"),
+    "santa cruz de tenerife": ("Santa Cruz de Tenerife", "Canarias"), "tenerife": ("Santa Cruz de Tenerife", "Canarias"),
     "segovia": ("Segovia", "Castilla y León"),
-    "sevilla": ("Sevilla", "Andalucía"),
-    "soria": ("Soria", "Castilla y León"),
-    "tarragona": ("Tarragona", "Cataluña"),
-    "teruel": ("Teruel", "Aragón"),
-    "toledo": ("Toledo", "Castilla-La Mancha"),
-    "valencia": ("Valencia", "Comunidad Valenciana"),
+    "sevilla": ("Sevilla", "Andalucía"), "carmona": ("Sevilla", "Andalucía"), "montellano": ("Sevilla", "Andalucía"),
+    "soria": ("Soria", "Castilla y León"), "tarragona": ("Tarragona", "Cataluña"), "teruel": ("Teruel", "Aragón"),
+    "toledo": ("Toledo", "Castilla-La Mancha"), "santa cruz de la zarza": ("Toledo", "Castilla-La Mancha"),
+    "valencia": ("Valencia", "Comunidad Valenciana"), "foios": ("Valencia", "Comunidad Valenciana"),
     "valladolid": ("Valladolid", "Castilla y León"),
-    "vizcaya": ("Vizcaya", "País Vasco"),
-    "bizkaia": ("Vizcaya", "País Vasco"),
-    "bilbao": ("Vizcaya", "País Vasco"),
+    "vizcaya": ("Vizcaya", "País Vasco"), "bizkaia": ("Vizcaya", "País Vasco"), "bilbao": ("Vizcaya", "País Vasco"),
     "zaragoza": ("Zaragoza", "Aragón"),
 }
 
 ZONAS_DESTACADAS = {"A Coruña", "Lugo", "Ourense", "Pontevedra", "Asturias", "Zamora", "León"}
+
+PAISES_EXTERNOS = {
+    "london": "Reino Unido", "united kingdom": "Reino Unido", "reino unido": "Reino Unido", "england": "Reino Unido",
+    "berlin": "Alemania", "alemania": "Alemania", "germany": "Alemania", "munich": "Alemania",
+    "paris": "Francia", "francia": "Francia", "france": "Francia",
+    "italia": "Italia", "italy": "Italia", "milan": "Italia", "roma": "Italia",
+    "portugal": "Portugal", "lisboa": "Portugal", "porto": "Portugal",
+    "new york": "Estados Unidos", "united states": "Estados Unidos", "usa": "Estados Unidos",
+    "mexico": "México", "ciudad de mexico": "México",
+    "argentina": "Argentina", "buenos aires": "Argentina",
+    "colombia": "Colombia", "bogota": "Colombia",
+    "tokyo": "Japón", "kyoto": "Japón", "osaka": "Japón", "japan": "Japón",
+    "sydney": "Australia", "australia": "Australia",
+    "amsterdam": "Países Bajos", "netherlands": "Países Bajos",
+    "switzerland": "Suiza", "suiza": "Suiza", "grenchen": "Suiza",
+}
 
 MESES_ES_EN = {
     "ene": 1, "enero": 1, "jan": 1, "january": 1,
@@ -109,7 +128,8 @@ PALABRAS_DESCARTAR = (
     "ganador", "ganadora", "ganadores", "gano el", "gana el", "conquista",
     "premiados", "fallo del jurado", "fallado el", "entrega de premios",
     "clausura", "finalizado", "contest ended", "literario", "relato",
-    "fotografia solamente", "poesia", "microrrelato", "novela", "cortometraje"
+    "fotografia solamente", "poesia", "microrrelato", "novela", "cortometraje",
+    "ceramica", "curatorial", "beca archivo", "fotograficos", "residencia artistica"
 )
 
 
@@ -133,19 +153,20 @@ def supabase_headers():
 
 
 def obtener_existentes():
-    url = f"{SUPABASE_URL}/rest/v1/concursos?select=titulo,fecha_concurso,fuente_url"
+    url = f"{SUPABASE_URL}/rest/v1/concursos?select=id,titulo,fecha_concurso,fuente_url,pais,provincia"
     r = requests.get(url, headers=supabase_headers(), timeout=20)
     print(f"Supabase GET status={r.status_code}")
     r.raise_for_status()
-    urls, firmas = set(), set()
+    por_url = {}
+    firmas = set()
     for row in r.json():
         if row.get("fuente_url"):
-            urls.add(row["fuente_url"])
+            por_url[row["fuente_url"]] = row
         t = normalizar(row.get("titulo"))
         f = row.get("fecha_concurso") or ""
         if t:
             firmas.add(f"{t}|{f}")
-    return urls, firmas
+    return por_url, firmas
 
 
 def construir_fecha_valida(y, m, d):
@@ -157,7 +178,7 @@ def construir_fecha_valida(y, m, d):
         return None
 
 
-def extraer_fecha_futura(texto):
+def extraer_fecha_futura(texto, americano=False, preferir_primera=False):
     hoy = datetime.date.today()
     fechas = []
     t_norm = normalizar(texto)
@@ -178,7 +199,10 @@ def extraer_fecha_futura(texto):
 
     for m in re.finditer(r"\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b", t_norm):
         a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        f = construir_fecha_valida(y, a, b) if b > 12 else construir_fecha_valida(y, b, a)
+        if americano or b > 12:
+            f = construir_fecha_valida(y, a, b)
+        else:
+            f = construir_fecha_valida(y, b, a)
         if f:
             fechas.append(f)
 
@@ -188,16 +212,27 @@ def extraer_fecha_futura(texto):
             fechas.append(f)
 
     futuras = sorted({f for f in fechas if hoy <= f <= hoy + datetime.timedelta(days=540)})
-    return futuras[0].isoformat() if futuras else None
+    if not futuras:
+        return None
+    return futuras[0].isoformat() if preferir_primera else futuras[-1].isoformat()
 
 
-def detectar_ubicacion(texto):
+def detectar_ubicacion(texto, forzar_internacional=False):
     t = normalizar(texto)
-    for clave, (prov, com) in PROVINCIAS_COMUNIDAD.items():
+    for clave, (prov, com) in LUGAR_A_PROV_COM.items():
         if re.search(rf"\b{re.escape(clave)}\b", t):
             return prov, com, "España"
-    if any(w in t for w in ("espana", "ayuntamiento", "diputacion", "concello", "ajuntament", "madrid", "andalucia", "galicia")):
-        return "", "", "España"
+
+    if not forzar_internacional and any(w in t for w in (
+        "espana", "espanol", "espanola", "residentes en espana", "territorio nacional",
+        "ayuntamiento", "diputacion", "concello", "ajuntament", "xunta de galicia", "comunidad autonoma"
+    )):
+        return "España", None, "España"
+
+    for clave, pais in PAISES_EXTERNOS.items():
+        if re.search(rf"\b{re.escape(clave)}\b", t):
+            return pais, None, pais
+
     return "Internacional", None, "Internacional"
 
 
@@ -205,9 +240,9 @@ def extraer_premio(texto):
     m = re.search(r"(\d{1,3}(?:[.,]\d{3})+|\d{3,5})\s*(?:€|euros?)", texto, re.IGNORECASE)
     if m:
         return f"{m.group(1)} €"
-    m2 = re.search(r"\$\s*(\d{1,3}(?:,\d{3})+|\d{3,5})", texto)
+    m2 = re.search(r"([£$]\s*\d{1,3}(?:,\d{3})+|[£$]\s*\d{3,5})", texto)
     if m2:
-        return f"${m2.group(1)}"
+        return m2.group(1).replace(" ", "")
     return None
 
 
@@ -226,31 +261,56 @@ def detectar_modalidad(texto):
     return "pintura_seca"
 
 
-def guardar_si_nuevo(item, urls_existentes, firmas_existentes, nuevos_guardados):
+def limpiar_titulo_mundoarti(titulo_raw):
+    t = re.sub(r"^\d{1,2}\s+[A-Z]{3}\s+\d{2}\s*\|\s*ABIERTO\.?\s*", "", titulo_raw, flags=re.IGNORECASE)
+    t = re.sub(r"^[\d.,]+\s*euros?\s+", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"^Exposici[oó]n\s+(individual|colectiva)\s+", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s+\d{1,2}\.\d{2}\.\d{4}.*$", "", t)
+    return t.strip()
+
+
+def guardar_o_actualizar(item, por_url, firmas_existentes, nuevos_guardados):
     titulo = re.sub(r"\s+", " ", (item.get("titulo") or "")).strip()[:180]
     fecha = item.get("fecha_concurso")
     fuente_url = item.get("fuente_url")
     if not titulo or not fecha or not fuente_url:
         return False
 
-    firma = f"{normalizar(titulo)}|{fecha}"
-    if fuente_url in urls_existentes or firma in firmas_existentes:
-        return False
-
     prov = item.get("provincia") or ""
+    pais = item.get("pais") or "España"
     mod = item.get("modalidad") or "pintura_seca"
     destacado = (mod == "pintura_rapida") and (
         prov in ZONAS_DESTACADAS or any(normalizar(z) in normalizar(titulo) for z in ZONAS_DESTACADAS)
     )
 
+    prev = por_url.get(fuente_url)
+    if prev:
+        if prev.get("pais") == "Internacional" and pais == "España":
+            patch_url = f"{SUPABASE_URL}/rest/v1/concursos?id=eq.{prev['id']}"
+            patch_data = {
+                "titulo": titulo,
+                "pais": pais,
+                "provincia": prov or "España",
+                "comunidad": item.get("comunidad"),
+                "localidad": item.get("localidad") or prov,
+                "destacado": destacado,
+            }
+            requests.patch(patch_url, headers=supabase_headers(), json=patch_data, timeout=15)
+            print(f"  🔄 Corregida ubicación: {titulo} -> {pais} ({prov})")
+        return False
+
+    firma = f"{normalizar(titulo)}|{fecha}"
+    if firma in firmas_existentes:
+        return False
+
     registro = {
         "titulo": titulo,
         "modalidad": mod,
-        "pais": item.get("pais") or "España",
+        "pais": pais,
         "fecha_concurso": fecha,
         "fecha_limite_inscripcion": item.get("fecha_limite_inscripcion") or fecha,
         "localidad": item.get("localidad") or prov,
-        "provincia": prov or (item.get("pais") or "Internacional"),
+        "provincia": prov or pais,
         "comunidad": item.get("comunidad"),
         "horario_sellado": item.get("horario_sellado"),
         "horario_entrega": item.get("horario_entrega"),
@@ -272,11 +332,11 @@ def guardar_si_nuevo(item, urls_existentes, firmas_existentes, nuevos_guardados)
         print(f"  Error guardando '{titulo}': {r.status_code} {r.text[:150]}")
         return False
 
-    urls_existentes.add(fuente_url)
+    por_url[fuente_url] = registro
     firmas_existentes.add(firma)
     nuevos_guardados.append(registro)
     marca = "⭐ DESTACADO" if destacado else "✅"
-    print(f"  {marca} Guardado: {titulo} [{mod} | {registro['pais']} | {fecha}]")
+    print(f"  {marca} Guardado: {titulo} [{mod} | {pais} · {registro['provincia']} | {fecha}]")
     return True
 
 
@@ -299,30 +359,39 @@ def scrapear_mundoarti():
                 if "/concursos/" not in href or href in vistos:
                     continue
                 bloque = a.parent.get_text(" ", strip=True) if a.parent else a.get_text(" ", strip=True)
-                if len(bloque) < 15:
-                    bloque = a.get_text(" ", strip=True)
                 b_norm = normalizar(bloque)
-                if "finalizado" in b_norm or "cerrado" in b_norm or "resultados" in b_norm:
+                if any(p in b_norm for p in ("finalizado", "cerrado", "resultados", "3d gallery", "museo virtual")):
                     continue
-                if any(p in b_norm for p in ("relato", "poesia", "literatura", "novela", "fotografia", "microrrelato")):
-                    if "pintura" not in b_norm and "artes" not in b_norm:
+                if any(p in b_norm for p in PALABRAS_DESCARTAR):
+                    if "pintura" not in b_norm and "artes plasticas" not in b_norm and "artes visuales" not in b_norm:
                         continue
                 fecha = extraer_fecha_futura(bloque)
                 if not fecha:
                     continue
                 vistos.add(href)
-                titulo = a.get_text(" ", strip=True) or bloque[:90]
-                titulo = re.sub(r"^\d{1,2}\s+[A-Z]{3}\s+\d{2}\s*\|\s*ABIERTO\.?\s*", "", titulo, flags=re.IGNORECASE).strip()
-                prov, com, pais = detectar_ubicacion(bloque)
+
+                texto_ficha = bloque
+                try:
+                    rf = requests.get(href, headers=HEADERS_WEB, timeout=10)
+                    if rf.status_code == 200:
+                        sf = BeautifulSoup(rf.text, "html.parser")
+                        for t in sf(["script", "style", "footer"]):
+                            t.decompose()
+                        texto_ficha = " ".join(sf.get_text(" ", strip=True).split())[:5500]
+                except Exception:
+                    pass
+
+                titulo = limpiar_titulo_mundoarti(a.get_text(" ", strip=True) or bloque[:100])
+                prov, com, pais = detectar_ubicacion(f"{titulo} {bloque} {texto_ficha}")
                 encontrados.append({
                     "titulo": titulo,
-                    "modalidad": detectar_modalidad(bloque),
+                    "modalidad": detectar_modalidad(f"{titulo} {texto_ficha}"),
                     "pais": pais,
                     "fecha_concurso": fecha,
                     "fecha_limite_inscripcion": fecha,
                     "provincia": prov,
                     "comunidad": com,
-                    "primer_premio": extraer_premio(bloque),
+                    "primer_premio": extraer_premio(bloque) or extraer_premio(texto_ficha),
                     "fuente_url": href,
                     "bases": href,
                 })
@@ -331,8 +400,116 @@ def scrapear_mundoarti():
     return encontrados
 
 
-def scrapear_portales_espana():
+def scrapear_arteinformado():
     encontrados = []
+    paginas = [
+        ("https://www.arteinformado.com/agenda/f/premios/pintura", False),
+        ("https://www.arteinformado.com/agenda/f/premios/vigentes", True),
+    ]
+    vistos = set()
+    for url_lista, es_global in paginas:
+        try:
+            r = requests.get(url_lista, headers=HEADERS_WEB, timeout=15)
+            print(f"ArteInformado ({url_lista}): HTTP {r.status_code}")
+            if r.status_code != 200:
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            for a in soup.find_all("a", href=True):
+                href = urllib.parse.urljoin("https://www.arteinformado.com", a["href"])
+                if "/agenda/f/" not in href or href in vistos:
+                    continue
+                cont = a.find_parent(["div", "article", "li"]) or a.parent
+                txt = cont.get_text(" ", strip=True) if cont else a.get_text(" ", strip=True)
+                t_norm = normalizar(txt)
+                if "fallado" in t_norm or "cerrada" in t_norm:
+                    continue
+                if "inscripcion abierta" not in t_norm and "convocado" not in t_norm:
+                    continue
+                if any(p in t_norm for p in PALABRAS_DESCARTAR) and "pintura" not in t_norm:
+                    continue
+                if es_global and not any(k in t_norm for k in ("pintura", "painting", "artes", "visual", "open call", "prize", "paisaje", "abstracto")):
+                    continue
+
+                fecha = extraer_fecha_futura(txt)
+                if not fecha:
+                    continue
+                vistos.add(href)
+                titulo = a.get_text(" ", strip=True)
+                if len(titulo) < 6:
+                    continue
+                prov, com, pais = detectar_ubicacion(txt, forzar_internacional=es_global)
+                encontrados.append({
+                    "titulo": titulo,
+                    "modalidad": detectar_modalidad(txt),
+                    "pais": pais,
+                    "fecha_concurso": fecha,
+                    "fecha_limite_inscripcion": fecha,
+                    "provincia": prov,
+                    "comunidad": com,
+                    "primer_premio": extraer_premio(txt),
+                    "fuente_url": href,
+                    "bases": href,
+                })
+        except Exception as e:
+            print(f"Aviso ArteInformado: {e}")
+    return encontrados
+
+
+def scrapear_artopportunities():
+    encontrados = []
+    try:
+        r = requests.get("https://artopportunities.org/", headers=HEADERS_WEB, timeout=15)
+        print(f"ArtOpportunities.org: HTTP {r.status_code}")
+        if r.status_code != 200:
+            return encontrados
+        soup = BeautifulSoup(r.text, "html.parser")
+        vistos = set()
+        for a in soup.find_all("a", href=True):
+            href = urllib.parse.urljoin("https://artopportunities.org", a["href"])
+            if href in vistos or "artopportunities.org" not in href:
+                continue
+            if any(x in href for x in ("login", "register", "about", "faq", "terms", "privacy", "contact", "sitemap", "#")):
+                continue
+            cont = a.find_parent(["div", "article", "li"]) or a.parent
+            txt = cont.get_text(" ", strip=True) if cont else ""
+            t_norm = normalizar(txt)
+            if "deadline" not in t_norm:
+                continue
+            if "photography open call" in t_norm and "painting" not in t_norm:
+                continue
+            if "residency" in t_norm and "painting" not in t_norm:
+                continue
+            fecha = extraer_fecha_futura(txt, americano=True)
+            if not fecha:
+                continue
+            titulo = a.get_text(" ", strip=True)
+            if len(titulo) < 6:
+                continue
+            vistos.add(href)
+            prov, com, pais = detectar_ubicacion(txt, forzar_internacional=True)
+            encontrados.append({
+                "titulo": titulo,
+                "modalidad": "pintura_seca",
+                "pais": pais,
+                "fecha_concurso": fecha,
+                "fecha_limite_inscripcion": fecha,
+                "provincia": prov,
+                "comunidad": com,
+                "primer_premio": extraer_premio(txt),
+                "fuente_url": href,
+                "bases": href,
+            })
+    except Exception as e:
+        print(f"Aviso ArtOpportunities: {e}")
+    return encontrados
+
+
+def scrapear_pinturarapida_net():
+    encontrados = []
+    vistos = set()
+    urls_articulos = []
+
+    # 1) Feed RSS de PinturaRapida.net
     try:
         r = requests.get("https://pinturarapida.net/feed/", headers=HEADERS_WEB, timeout=15)
         print(f"PinturaRapida.net RSS: HTTP {r.status_code}")
@@ -340,29 +517,81 @@ def scrapear_portales_espana():
             feed = feedparser.parse(r.content)
             for entry in feed.entries[:25]:
                 titulo = entry.get("title", "")
-                if any(p in normalizar(titulo) for p in PALABRAS_DESCARTAR):
+                link = entry.get("link", "")
+                if not link or link in vistos or any(p in normalizar(titulo) for p in PALABRAS_DESCARTAR):
                     continue
+                vistos.add(link)
                 resumen = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True)
-                texto = f"{titulo} {resumen}"
-                fecha = extraer_fecha_futura(texto)
-                if not fecha:
-                    continue
-                prov, com, pais = detectar_ubicacion(texto)
-                encontrados.append({
-                    "titulo": titulo,
-                    "modalidad": "pintura_rapida",
-                    "pais": pais,
-                    "fecha_concurso": fecha,
-                    "provincia": prov,
-                    "comunidad": com,
-                    "horario_sellado": extraer_horario(resumen, "sellado"),
-                    "horario_entrega": extraer_horario(resumen, "entrega"),
-                    "primer_premio": extraer_premio(texto),
-                    "fuente_url": entry.get("link"),
-                    "bases": entry.get("link"),
-                })
+                urls_articulos.append((titulo, link, resumen))
     except Exception as e:
-        print(f"Aviso PinturaRapida.net: {e}")
+        print(f"Aviso PinturaRapida.net RSS: {e}")
+
+    # 2) Portada y sección "Próximos Concursos" de PinturaRapida.net
+    try:
+        r = requests.get("https://pinturarapida.net/", headers=HEADERS_WEB, timeout=15)
+        print(f"PinturaRapida.net Web: HTTP {r.status_code}")
+        if r.status_code == 200:
+            soup = BeautifulSoup(r.text, "html.parser")
+            paginas_extra = []
+            for a in soup.find_all("a", href=True):
+                txt_a = normalizar(a.get_text(" ", strip=True))
+                href = urllib.parse.urljoin("https://pinturarapida.net", a["href"])
+                if "pinturarapida.net" not in href:
+                    continue
+                if "proximos" in txt_a and "concurso" in txt_a and href not in paginas_extra:
+                    paginas_extra.append(href)
+                elif a.find_parent("article") and href not in vistos and not any(p in txt_a for p in PALABRAS_DESCARTAR):
+                    if len(a.get_text(" ", strip=True)) > 12:
+                        vistos.add(href)
+                        urls_articulos.append((a.get_text(" ", strip=True), href, ""))
+
+            for p_url in paginas_extra[:2]:
+                rp = requests.get(p_url, headers=HEADERS_WEB, timeout=15)
+                if rp.status_code == 200:
+                    sp = BeautifulSoup(rp.text, "html.parser")
+                    for a in sp.find_all("a", href=True):
+                        txt_a = normalizar(a.get_text(" ", strip=True))
+                        href = urllib.parse.urljoin("https://pinturarapida.net", a["href"])
+                        if "pinturarapida.net" in href and href not in vistos and len(txt_a) > 15:
+                            if any(w in txt_a for w in ("concurso", "certamen", "pintura", "aire libre")) and not any(p in txt_a for p in PALABRAS_DESCARTAR):
+                                vistos.add(href)
+                                urls_articulos.append((a.get_text(" ", strip=True), href, ""))
+    except Exception as e:
+        print(f"Aviso PinturaRapida.net Web: {e}")
+
+    for titulo, link, resumen in urls_articulos[:25]:
+        texto = f"{titulo} {resumen}"
+        try:
+            rf = requests.get(link, headers=HEADERS_WEB, timeout=10)
+            if rf.status_code == 200:
+                sf = BeautifulSoup(rf.text, "html.parser")
+                for t in sf(["script", "style", "nav", "footer", "header"]):
+                    t.decompose()
+                cuerpo = " ".join(sf.get_text(" ", strip=True).split())[:5500]
+                if len(cuerpo) > 200:
+                    texto = f"{titulo} {cuerpo}"
+        except Exception:
+            pass
+
+        if any(p in normalizar(titulo) for p in PALABRAS_DESCARTAR):
+            continue
+        fecha = extraer_fecha_futura(texto, preferir_primera=True)
+        if not fecha:
+            continue
+        prov, com, pais = detectar_ubicacion(texto)
+        encontrados.append({
+            "titulo": titulo,
+            "modalidad": "pintura_rapida",
+            "pais": pais,
+            "fecha_concurso": fecha,
+            "provincia": prov,
+            "comunidad": com,
+            "horario_sellado": extraer_horario(texto, "sellado"),
+            "horario_entrega": extraer_horario(texto, "entrega"),
+            "primer_premio": extraer_premio(texto),
+            "fuente_url": link,
+            "bases": link,
+        })
     return encontrados
 
 
@@ -418,17 +647,15 @@ def scrapear_google_news_reciente():
                 if not any(k in t_norm for k in ("bases", "inscripcion", "plazo", "premio", "convoca", "deadline", "open call")):
                     continue
 
-                fecha = extraer_fecha_futura(texto_completo)
+                es_en = "en-US" in rss_url
+                mod = "pintura_rapida" if (mod_pista == "pintura_rapida" or "pintura rapida" in t_norm or "aire libre" in t_norm) else "pintura_seca"
+                fecha = extraer_fecha_futura(texto_completo, americano=es_en, preferir_primera=(mod == "pintura_rapida"))
                 if not fecha:
                     continue
 
-                prov, com, pais = detectar_ubicacion(texto_completo)
-                if mod_pista == "pintura_rapida" or "pintura rapida" in t_norm or "aire libre" in t_norm:
-                    mod = "pintura_rapida"
-                else:
-                    mod = "pintura_seca"
-
+                prov, com, pais = detectar_ubicacion(texto_completo, forzar_internacional=es_en)
                 titulo_limpio = titulo.split(" - ")[0].strip() if " - " in titulo else titulo
+
                 encontrados.append({
                     "titulo": titulo_limpio,
                     "modalidad": mod,
@@ -488,21 +715,23 @@ def enviar_alerta_push(nuevos):
 
 
 def main():
-    urls_existentes, firmas_existentes = obtener_existentes()
+    por_url, firmas_existentes = obtener_existentes()
     print(f"Concursos previos en Supabase: {len(firmas_existentes)}")
 
     bloques = [
-        ("MundoArti", scrapear_mundoarti()),
-        ("Portales España", scrapear_portales_espana()),
+        ("MundoArti (con ficha completa)", scrapear_mundoarti()),
+        ("ArteInformado (España y Mundo)", scrapear_arteinformado()),
+        ("ArtOpportunities.org (Mundo)", scrapear_artopportunities()),
+        ("PinturaRapida.net (RSS + Web)", scrapear_pinturarapida_net()),
         ("Google News (<30 días)", scrapear_google_news_reciente()),
     ]
 
     nuevos_guardados = []
     for nombre, lista in bloques:
-        print(f"\n📦 {nombre}: {len(lista)} candidatos válidos encontrados")
+        print(f"\n📦 {nombre}: {len(lista)} candidatos válidos")
         guardados_bloque = 0
         for item in lista:
-            if guardar_si_nuevo(item, urls_existentes, firmas_existentes, nuevos_guardados):
+            if guardar_o_actualizar(item, por_url, firmas_existentes, nuevos_guardados):
                 guardados_bloque += 1
         print(f"   Nuevos guardados de {nombre}: {guardados_bloque}")
 
