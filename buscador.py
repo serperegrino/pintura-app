@@ -12,6 +12,8 @@ from bs4 import BeautifulSoup
 SUPABASE_URL = os.environ["SUPABASE_URL"].strip().rstrip("/")
 SUPABASE_SECRET_KEY = os.environ["SUPABASE_SECRET_KEY"].strip()
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
+DECONCURSOS_USER = os.environ.get("DECONCURSOS_USER", "").strip()
+DECONCURSOS_PASS = os.environ.get("DECONCURSOS_PASS", "").strip()
 
 HEADERS_WEB = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
@@ -42,6 +44,7 @@ PATRONES_DESCARTAR = (
     "/politica-",
     "/login",
     "/registro",
+    "/wp-login",
 )
 
 ZONAS_DESTACADAS = {
@@ -58,11 +61,36 @@ RSS_FUENTES = [
 ]
 
 PAGINAS_LISTADO = [
+    ("https://www.deconcursos.com/categoria/pintura/", "pintura_seca", ["deconcursos.com/"]),
     ("https://www.mundoarti.com/v1/concursos/categoria/pintura", "pintura_seca", ["/concursos/"]),
     ("https://www.elcaballete.com/concursos", "pintura_rapida", ["/concursos/"]),
     ("https://pinturarapida.net/", "pintura_rapida", ["pinturarapida.net/"]),
     ("https://www.pinturaes.com/concursos", "pintura_seca", ["/concursos/"]),
 ]
+
+
+def crear_sesion_web():
+    sesion = requests.Session()
+    sesion.headers.update(HEADERS_WEB)
+    if DECONCURSOS_USER and DECONCURSOS_PASS:
+        login_url = "https://www.deconcursos.com/wp-login.php"
+        payload = {
+            "log": DECONCURSOS_USER,
+            "pwd": DECONCURSOS_PASS,
+            "wp-submit": "Acceder",
+            "redirect_to": "https://www.deconcursos.com/",
+            "testcookie": "1",
+        }
+        try:
+            sesion.get(login_url, timeout=15)
+            r = sesion.post(login_url, data=payload, timeout=15, allow_redirects=True)
+            if "wordpress_logged_in" in str(sesion.cookies.get_dict()):
+                print("Sesión iniciada correctamente en DeConcursos.")
+            else:
+                print(f"Aviso login DeConcursos (status={r.status_code}): continuando como visitante.")
+        except Exception as e:
+            print(f"Error conectando a DeConcursos: {e}")
+    return sesion
 
 
 def normalizar(texto):
@@ -116,9 +144,10 @@ def limpiar_url_redireccion(link):
     return link
 
 
-def extraer_texto_pagina(url, fallback_texto=""):
+def extraer_texto_pagina(url, fallback_texto="", sesion=None):
+    cliente = sesion or requests
     try:
-        r = requests.get(url, headers=HEADERS_WEB, timeout=15, allow_redirects=True)
+        r = cliente.get(url, headers=HEADERS_WEB, timeout=15, allow_redirects=True)
         if r.status_code != 200:
             return fallback_texto, url
         url_final = r.url or url
@@ -144,7 +173,7 @@ def parece_convocatoria_pintura(texto, url):
     return tiene_pintura and tiene_convocatoria
 
 
-def recolectar_candidatos():
+def recolectar_candidatos(sesion):
     candidatos = []
     vistos = set()
     descartadas_url = 0
@@ -152,7 +181,7 @@ def recolectar_candidatos():
     for idx, (rss_url, pista) in enumerate(RSS_FUENTES, start=1):
         añadidos = 0
         try:
-            r = requests.get(rss_url, headers=HEADERS_WEB, timeout=15)
+            r = sesion.get(rss_url, timeout=15)
             feed = feedparser.parse(r.content)
             for entry in feed.entries[:20]:
                 link = limpiar_url_redireccion(entry.get("link", ""))
@@ -179,7 +208,7 @@ def recolectar_candidatos():
     for list_url, pista, filtros_href in PAGINAS_LISTADO:
         añadidos = 0
         try:
-            r = requests.get(list_url, headers=HEADERS_WEB, timeout=15)
+            r = sesion.get(list_url, timeout=15)
             if r.status_code != 200:
                 print(f"Listado {list_url}: HTTP {r.status_code}")
                 continue
@@ -316,7 +345,8 @@ def main():
     existentes = obtener_urls_existentes()
     print(f"Concursos previos detectados por URL: {len(existentes)}")
 
-    candidatos = recolectar_candidatos()
+    sesion = crear_sesion_web()
+    candidatos = recolectar_candidatos(sesion)
     nuevos = [c for c in candidatos if c["url"] not in existentes]
     print(f"Candidatos nuevos encontrados: {len(nuevos)}")
 
@@ -328,7 +358,7 @@ def main():
         if procesados >= MAX_ANALISIS_IA:
             break
 
-        texto, url_final = extraer_texto_pagina(cand["url"], cand["fallback"])
+        texto, url_final = extraer_texto_pagina(cand["url"], cand["fallback"], sesion=sesion)
         if url_final in existentes or es_url_descartable(url_final):
             continue
         if len(texto.strip()) < 120 or not parece_convocatoria_pintura(texto, url_final):
