@@ -9,6 +9,8 @@ from bs4 import BeautifulSoup
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].strip().rstrip("/")
 SUPABASE_SECRET_KEY = os.environ["SUPABASE_SECRET_KEY"].strip()
+ONESIGNAL_APP_ID = os.environ.get("ONESIGNAL_APP_ID", "").strip()
+ONESIGNAL_API_KEY = os.environ.get("ONESIGNAL_API_KEY", "").strip()
 
 HEADERS_WEB = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
@@ -160,7 +162,6 @@ def extraer_fecha_futura(texto):
     fechas = []
     t_norm = normalizar(texto)
 
-    # 1) DD MMM AA (ej: "15 DIC 26", "07 FEB 27") o DD de mes de YYYY
     for m in re.finditer(r"\b(\d{1,2})\s*(?:de\s+)?([a-z]{3,10})\s*(?:de\s+|del\s+)?(\d{2,4})\b", t_norm):
         d, mes_str, y = int(m.group(1)), m.group(2), int(m.group(3))
         if mes_str in MESES_ES_EN:
@@ -168,7 +169,6 @@ def extraer_fecha_futura(texto):
             if f:
                 fechas.append(f)
 
-    # 2) Month DD, YYYY (ej: "January 15, 2027", "December 15, 2026")
     for m in re.finditer(r"\b([a-z]{3,10})\s+(\d{1,2}),?\s+(\d{4})\b", t_norm):
         mes_str, d, y = m.group(1), int(m.group(2)), int(m.group(3))
         if mes_str in MESES_ES_EN:
@@ -176,15 +176,12 @@ def extraer_fecha_futura(texto):
             if f:
                 fechas.append(f)
 
-    # 3) DD.MM.YYYY o DD/MM/YYYY o DD-MM-YYYY
     for m in re.finditer(r"\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b", t_norm):
         a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        # Si b > 12 es formato americano MM-DD-YYYY
         f = construir_fecha_valida(y, a, b) if b > 12 else construir_fecha_valida(y, b, a)
         if f:
             fechas.append(f)
 
-    # 4) YYYY-MM-DD
     for m in re.finditer(r"\b(202[6-8])-(\d{2})-(\d{2})\b", t_norm):
         f = construir_fecha_valida(int(m.group(1)), int(m.group(2)), int(m.group(3)))
         if f:
@@ -229,7 +226,7 @@ def detectar_modalidad(texto):
     return "pintura_seca"
 
 
-def guardar_si_nuevo(item, urls_existentes, firmas_existentes):
+def guardar_si_nuevo(item, urls_existentes, firmas_existentes, nuevos_guardados):
     titulo = re.sub(r"\s+", " ", (item.get("titulo") or "")).strip()[:180]
     fecha = item.get("fecha_concurso")
     fuente_url = item.get("fuente_url")
@@ -277,6 +274,7 @@ def guardar_si_nuevo(item, urls_existentes, firmas_existentes):
 
     urls_existentes.add(fuente_url)
     firmas_existentes.add(firma)
+    nuevos_guardados.append(registro)
     marca = "⭐ DESTACADO" if destacado else "✅"
     print(f"  {marca} Guardado: {titulo} [{mod} | {registro['pais']} | {fecha}]")
     return True
@@ -333,73 +331,8 @@ def scrapear_mundoarti():
     return encontrados
 
 
-def scrapear_internacionales():
-    encontrados = []
-    # 1) CallForEntries (Art directory)
-    try:
-        r = requests.get("https://www.callforentries.com/dir/art/", headers=HEADERS_WEB, timeout=15)
-        print(f"CallForEntries: HTTP {r.status_code}")
-        if r.status_code == 200:
-            soup = BeautifulSoup(r.text, "html.parser")
-            for a in soup.find_all("a", href=True):
-                href = urllib.parse.urljoin("https://www.callforentries.com", a["href"])
-                if "/dir/art/" not in href or href.rstrip("/") == "https://www.callforentries.com/dir/art":
-                    continue
-                cont = a.find_parent(["div", "article", "li"]) or a.parent
-                txt = cont.get_text(" ", strip=True) if cont else a.get_text(" ", strip=True)
-                fecha = extraer_fecha_futura(txt)
-                if not fecha:
-                    continue
-                titulo = a.get_text(" ", strip=True)
-                if len(titulo) < 6 or "view art" in titulo.lower():
-                    h = cont.find(["h2", "h3", "h4", "strong"]) if cont else None
-                    titulo = h.get_text(" ", strip=True) if h else txt[:90]
-                encontrados.append({
-                    "titulo": titulo,
-                    "modalidad": "pintura_seca",
-                    "pais": "Internacional",
-                    "provincia": "Internacional",
-                    "fecha_concurso": fecha,
-                    "fecha_limite_inscripcion": fecha,
-                    "primer_premio": extraer_premio(txt),
-                    "fuente_url": href,
-                    "bases": href,
-                })
-    except Exception as e:
-        print(f"Aviso CallForEntries: {e}")
-
-    # 2) ArtCallsAndEvents RSS
-    try:
-        r = requests.get("https://artcallsandevents.com/feed/", headers=HEADERS_WEB, timeout=15)
-        print(f"ArtCallsAndEvents RSS: HTTP {r.status_code}")
-        if r.status_code == 200:
-            feed = feedparser.parse(r.content)
-            for entry in feed.entries[:15]:
-                titulo = entry.get("title", "")
-                resumen = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True)
-                link = entry.get("link", "")
-                fecha = extraer_fecha_futura(f"{titulo} {resumen}")
-                if fecha and link:
-                    encontrados.append({
-                        "titulo": titulo,
-                        "modalidad": "pintura_seca",
-                        "pais": "Internacional",
-                        "provincia": "Internacional",
-                        "fecha_concurso": fecha,
-                        "fecha_limite_inscripcion": fecha,
-                        "primer_premio": extraer_premio(resumen),
-                        "fuente_url": link,
-                        "bases": link,
-                    })
-    except Exception as e:
-        print(f"Aviso ArtCallsAndEvents: {e}")
-
-    return encontrados
-
-
 def scrapear_portales_espana():
     encontrados = []
-    # PinturaRapida.net RSS (solo convocatorias, no premiados)
     try:
         r = requests.get("https://pinturarapida.net/feed/", headers=HEADERS_WEB, timeout=15)
         print(f"PinturaRapida.net RSS: HTTP {r.status_code}")
@@ -515,28 +448,66 @@ def scrapear_google_news_reciente():
     return encontrados
 
 
+def enviar_alerta_push(nuevos):
+    if not nuevos:
+        return
+    if not ONESIGNAL_APP_ID or not ONESIGNAL_API_KEY:
+        print("Aviso: faltan claves de OneSignal, no se envía push.")
+        return
+
+    destacados = [n for n in nuevos if n.get("destacado")]
+    if len(nuevos) == 1:
+        n = nuevos[0]
+        titulo = "⭐ ¡Nuevo concurso en zona destacada!" if n.get("destacado") else "🎨 ¡Nuevo concurso de pintura!"
+        mensaje = f"{n['titulo']} ({n.get('provincia') or n.get('pais')}) · {n['fecha_concurso']}"
+    else:
+        titulo = f"🎨 ¡{len(nuevos)} nuevos concursos de pintura!"
+        if destacados:
+            mensaje = f"Incluye {len(destacados)} en Galicia/Asturias/Zamora/León: {destacados[0]['titulo']}"
+        else:
+            mensaje = f"Destacado: {nuevos[0]['titulo']} y {len(nuevos)-1} más."
+
+    headers = {
+        "Authorization": f"Key {ONESIGNAL_API_KEY}",
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    }
+    for segmento in ("Total Subscriptions", "Subscribed Users"):
+        payload = {
+            "app_id": ONESIGNAL_APP_ID,
+            "target_channel": "push",
+            "included_segments": [segmento],
+            "headings": {"en": titulo, "es": titulo},
+            "contents": {"en": mensaje, "es": mensaje},
+            "url": "https://serperegrino.github.io/pintura-app/",
+        }
+        r = requests.post("https://api.onesignal.com/notifications", headers=headers, json=payload, timeout=15)
+        print(f"OneSignal ({segmento}): status={r.status_code} {r.text[:160]}")
+        if r.status_code in (200, 201):
+            break
+
+
 def main():
     urls_existentes, firmas_existentes = obtener_existentes()
     print(f"Concursos previos en Supabase: {len(firmas_existentes)}")
 
     bloques = [
         ("MundoArti", scrapear_mundoarti()),
-        ("Internacionales", scrapear_internacionales()),
         ("Portales España", scrapear_portales_espana()),
         ("Google News (<30 días)", scrapear_google_news_reciente()),
     ]
 
-    total_guardados = 0
+    nuevos_guardados = []
     for nombre, lista in bloques:
         print(f"\n📦 {nombre}: {len(lista)} candidatos válidos encontrados")
         guardados_bloque = 0
         for item in lista:
-            if guardar_si_nuevo(item, urls_existentes, firmas_existentes):
+            if guardar_si_nuevo(item, urls_existentes, firmas_existentes, nuevos_guardados):
                 guardados_bloque += 1
-                total_guardados += 1
         print(f"   Nuevos guardados de {nombre}: {guardados_bloque}")
 
-    print(f"\n🏁 Terminado en segundos. Total nuevos guardados hoy: {total_guardados}")
+    enviar_alerta_push(nuevos_guardados)
+    print(f"\n🏁 Terminado. Total nuevos guardados hoy: {len(nuevos_guardados)}")
 
 
 if __name__ == "__main__":
