@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#2563eb" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -49,7 +50,7 @@
     header {
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: white;
-      padding: 18px 16px 14px;
+      padding: 16px 16px 14px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -60,31 +61,54 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-    }
-
-    header h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
       gap: 8px;
     }
 
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .counter-pill {
-      background: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.18);
       color: white;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
+    .push-btn {
+      background: #facc15;
+      color: #1e293b;
+      border: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .push-btn.on {
+      background: #22c55e;
+      color: white;
+    }
+
     header p {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       opacity: 0.9;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .controls {
@@ -381,7 +405,10 @@
     <header>
       <div class="header-top">
         <h1>🎨 Concursos de Pintura</h1>
-        <span class="counter-pill" id="countPill">0 activos</span>
+        <div class="header-actions">
+          <button id="pushBtn" class="push-btn">🔔 Alertas</button>
+          <span class="counter-pill" id="countPill">0</span>
+        </div>
       </div>
       <p>Pintura rápida España · Pintura seca España y Mundo</p>
     </header>
@@ -422,6 +449,51 @@
   <script>
     const SUPABASE_URL = "https://dsavywxrtcctdxhezibj.supabase.co";
     const SUPABASE_KEY = "sb_publishable_iNddqaFeYjhoAMrQymbB_A_zZe5gPGf";
+    const ONESIGNAL_APP_ID = "0181a74d-3da9-425e-9c8b-7424f2dd04f2";
+
+    const pushBtn = document.getElementById("pushBtn");
+
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        await OneSignal.init({
+          appId: ONESIGNAL_APP_ID,
+          serviceWorkerParam: { scope: "/pintura-app/" },
+          serviceWorkerPath: "/pintura-app/OneSignalSDKWorker.js",
+        });
+
+        const updatePushBtn = () => {
+          const optedIn = OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn;
+          if (optedIn) {
+            pushBtn.textContent = "🔔 Alertas ON";
+            pushBtn.classList.add("on");
+          } else {
+            pushBtn.textContent = "🔔 Alertas";
+            pushBtn.classList.remove("on");
+          }
+        };
+
+        updatePushBtn();
+        OneSignal.User.PushSubscription.addEventListener("change", updatePushBtn);
+
+        pushBtn.onclick = async () => {
+          if (!OneSignal.Notifications.isPushSupported()) {
+            alert("Para activar notificaciones en iPhone: abre el enlace en Safari, pulsa Compartir -> 'Añadir a pantalla de inicio', abre la app desde ese icono y vuelve a pulsar aquí.");
+            return;
+          }
+          const optedIn = OneSignal.User.PushSubscription.optedIn;
+          if (optedIn) {
+            await OneSignal.User.PushSubscription.optOut();
+          } else {
+            await OneSignal.Notifications.requestPermission();
+            await OneSignal.User.PushSubscription.optIn();
+          }
+          updatePushBtn();
+        };
+      } catch (e) {
+        console.warn("OneSignal:", e);
+      }
+    });
 
     const statusBox = document.getElementById("statusBox");
     const contestList = document.getElementById("contestList");
@@ -549,7 +621,7 @@
         return true;
       });
 
-      countPill.textContent = `${filtered.length} ${filtered.length === 1 ? "concurso" : "concursos"}`;
+      countPill.textContent = `${filtered.length}`;
 
       if (pastCount > 0) {
         pastToggleBtn.style.display = "block";
