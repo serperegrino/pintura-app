@@ -22,9 +22,12 @@ jobs:
 
       - name: Ejecutar buscador automático
         env:
-          env:
+          env:env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DECONCURSOS_USER: ${{ secrets.DECONCURSOS_USER }}
+          DECONCURSOS_PASS: ${{ secrets.DECONCURSOS_PASS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DECONCURSOS_USER: ${{ secrets.DECONCURSOS_USER }}
           DECONCURSOS_PASS: ${{ secrets.DECONCURSOS_PASS }}
