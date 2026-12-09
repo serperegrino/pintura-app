@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pintura Rápida · Alertas</title>
-<link rel="manifest" href="manifest.json" />
+  <title>Pintura Rápida y Seca · Alertas</title>
+  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -21,6 +21,11 @@
       --green-soft: #dcfce7;
       --amber: #d97706;
       --amber-soft: #fef3c7;
+      --gold: #b45309;
+      --gold-bg: #fffbeb;
+      --gold-border: #f59e0b;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
       --red: #dc2626;
       --red-soft: #fee2e2;
     }
@@ -36,7 +41,7 @@
     }
 
     .app-container {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       min-height: 100vh;
     }
@@ -44,34 +49,110 @@
     header {
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: white;
-      padding: 20px 16px 16px;
+      padding: 18px 16px 14px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
     header h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
+    .counter-pill {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     header p {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       opacity: 0.9;
       margin-top: 2px;
     }
 
     .controls {
-      padding: 12px 16px;
+      padding: 12px 14px;
       background: white;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .scope-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .scope-row::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .pill-btn.active-gold {
+      background: var(--gold-bg);
+      color: var(--gold);
+      border-color: var(--gold-border);
     }
 
     .search-row {
@@ -81,10 +162,10 @@
 
     input[type="text"], select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: #f8fafc;
       color: var(--text);
       outline: none;
@@ -93,29 +174,6 @@
     input[type="text"]:focus, select:focus {
       border-color: var(--primary);
       background: white;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: var(--primary);
     }
 
     .fav-panel {
@@ -129,7 +187,7 @@
     .fav-panel.open { display: block; }
 
     .fav-title {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-bottom: 8px;
       font-weight: 600;
@@ -144,7 +202,7 @@
     .chip {
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       border: 1px solid var(--border);
       background: white;
       cursor: pointer;
@@ -158,7 +216,7 @@
     }
 
     .list {
-      padding: 14px 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -170,6 +228,11 @@
       padding: 14px;
       border: 1px solid var(--border);
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .card.featured {
+      border: 2px solid var(--gold-border);
+      background: linear-gradient(to bottom, #fffdf5, #ffffff 45%);
     }
 
     .card-top {
@@ -188,20 +251,25 @@
       font-weight: 700;
     }
 
+    .card.featured .date-box {
+      background: #fef3c7;
+      color: var(--gold);
+    }
+
     .date-day { font-size: 1.2rem; line-height: 1.1; }
     .date-month { font-size: 0.72rem; text-transform: uppercase; }
 
     .card-info { flex: 1; min-width: 0; }
 
     .card-title {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--text);
       margin-bottom: 4px;
     }
 
     .card-loc {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--muted);
       display: flex;
       align-items: center;
@@ -217,12 +285,15 @@
     }
 
     .badge {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
       padding: 4px 8px;
       border-radius: 6px;
     }
 
+    .badge-featured { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-rapida { background: var(--primary-soft); color: var(--primary); }
+    .badge-seca { background: var(--purple-soft); color: var(--purple); }
     .badge-prize { background: var(--green-soft); color: var(--green); }
     .badge-soon { background: var(--amber-soft); color: var(--amber); }
     .badge-cancel { background: var(--red-soft); color: var(--red); }
@@ -236,7 +307,7 @@
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -246,7 +317,7 @@
       margin-top: 12px;
       padding-top: 12px;
       border-top: 1px dashed var(--border);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       flex-direction: column;
       gap: 7px;
     }
@@ -276,7 +347,7 @@
     .btn-map { background: #e2e8f0; color: var(--text); }
 
     .status-box {
-      margin: 20px 16px;
+      margin: 20px 14px;
       padding: 18px;
       background: white;
       border-radius: 12px;
@@ -291,36 +362,61 @@
       background: #fef2f2;
       color: var(--red);
     }
+
+    .past-toggle {
+      display: block;
+      margin: 6px auto 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="app-container">
     <header>
-      <h1>🎨 Pintura Rápida</h1>
-      <p>Certámenes al aire libre</p>
+      <div class="header-top">
+        <h1>🎨 Concursos de Pintura</h1>
+        <span class="counter-pill" id="countPill">0 activos</span>
+      </div>
+      <p>Pintura rápida España · Pintura seca España y Mundo</p>
     </header>
 
     <div class="controls">
+      <div class="seg-tabs">
+        <button class="seg-btn active" data-mod="all">Todos</button>
+        <button class="seg-btn" data-mod="pintura_rapida">🎨 Rápida</button>
+        <button class="seg-btn" data-mod="pintura_seca">🖼️ Seca</button>
+      </div>
+
+      <div class="scope-row">
+        <button class="pill-btn active" data-scope="all">🌐 Todo</button>
+        <button class="pill-btn" data-scope="destacado">⭐ Galicia · Asturias · Zamora · León</button>
+        <button class="pill-btn" data-scope="espana">🇪🇸 España</button>
+        <button class="pill-btn" data-scope="mundo">🌍 Mundo</button>
+        <button class="pill-btn" id="btnFavToggle">📌 Mis prov. (<span id="favCount">0</span>)</button>
+      </div>
+
       <div class="search-row">
-        <input type="text" id="searchInput" placeholder="Buscar pueblo o concurso..." />
+        <input type="text" id="searchInput" placeholder="Buscar pueblo, título o premio..." />
         <select id="provinceSelect">
           <option value="">Todas las provincias</option>
         </select>
       </div>
 
-      <div class="tabs">
-        <button class="tab-btn active" id="tabAll">📅 Todos</button>
-        <button class="tab-btn" id="tabFavs">⭐ Mis provincias (<span id="favCount">0</span>)</button>
-      </div>
-
       <div class="fav-panel" id="favPanel">
-        <div class="fav-title">Pulsa tus provincias favoritas para filtrar rápido:</div>
+        <div class="fav-title">Marca tus provincias favoritas para filtrar en 1 toque:</div>
         <div class="chips" id="favChips"></div>
       </div>
     </div>
 
     <div id="statusBox" class="status-box">Cargando concursos...</div>
     <div id="contestList" class="list"></div>
+    <button id="pastToggleBtn" class="past-toggle" style="display:none;"></button>
   </div>
 
   <script>
@@ -329,19 +425,29 @@
 
     const statusBox = document.getElementById("statusBox");
     const contestList = document.getElementById("contestList");
+    const countPill = document.getElementById("countPill");
     const searchInput = document.getElementById("searchInput");
     const provinceSelect = document.getElementById("provinceSelect");
-    const tabAll = document.getElementById("tabAll");
-    const tabFavs = document.getElementById("tabFavs");
     const favPanel = document.getElementById("favPanel");
     const favChips = document.getElementById("favChips");
     const favCount = document.getElementById("favCount");
+    const btnFavToggle = document.getElementById("btnFavToggle");
+    const pastToggleBtn = document.getElementById("pastToggleBtn");
 
     let allContests = [];
+    let selectedMod = "all";
+    let selectedScope = "all";
     let onlyFavs = false;
+    let showPast = false;
     let favProvinces = JSON.parse(localStorage.getItem("favProvinces") || "[]");
 
     const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+    const ZONAS_DESTACADAS = ["galicia", "coruna", "lugo", "ourense", "orense", "pontevedra", "asturias", "oviedo", "gijon", "zamora", "leon"];
+
+    function normalizeText(str) {
+      if (!str) return "";
+      return String(str).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -373,7 +479,7 @@
       if (/^\d+$/.test(str)) {
         return Number(str).toLocaleString("es-ES") + " €";
       }
-      return str.includes("€") ? str : str + " €";
+      return (str.includes("€") || str.includes("$") || str.toLowerCase().includes("eur")) ? str : str + " €";
     }
 
     function safeUrl(url) {
@@ -381,6 +487,14 @@
       const trimmed = url.trim();
       if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
       return "https://" + trimmed;
+    }
+
+    function isFeaturedContest(c) {
+      const mod = c.modalidad || "pintura_rapida";
+      if (mod !== "pintura_rapida") return false;
+      if (c.destacado === true) return true;
+      const hay = normalizeText(`${c.provincia || ""} ${c.comunidad || ""} ${c.localidad || ""} ${c.titulo || ""}`);
+      return ZONAS_DESTACADAS.some(z => hay.includes(z));
     }
 
     function updateFavUI(provinces) {
@@ -405,16 +519,46 @@
     }
 
     function render() {
-      const query = searchInput.value.toLowerCase().trim();
+      const query = normalizeText(searchInput.value.trim());
       const selectedProv = provinceSelect.value;
 
+      let pastCount = 0;
       const filtered = allContests.filter(c => {
-        const text = `${c.titulo || ""} ${c.localidad || ""} ${c.provincia || ""}`.toLowerCase();
-        const matchQuery = !query || text.includes(query);
-        const matchProv = !selectedProv || c.provincia === selectedProv;
-        const matchFav = !onlyFavs || favProvinces.length === 0 || favProvinces.includes(c.provincia);
-        return matchQuery && matchProv && matchFav;
+        const daysLeft = daysUntil(c.fecha_concurso);
+        const isPast = daysLeft !== null && daysLeft < 0;
+        if (isPast) pastCount++;
+        if (!showPast && isPast) return false;
+
+        const mod = c.modalidad || "pintura_rapida";
+        if (selectedMod !== "all" && mod !== selectedMod) return false;
+
+        const pais = c.pais || "España";
+        const featured = isFeaturedContest(c);
+
+        if (selectedScope === "destacado" && !featured) return false;
+        if (selectedScope === "espana" && normalizeText(pais) !== "espana") return false;
+        if (selectedScope === "mundo" && normalizeText(pais) === "espana") return false;
+
+        if (selectedProv && c.provincia !== selectedProv) return false;
+        if (onlyFavs && favProvinces.length > 0 && !favProvinces.includes(c.provincia)) return false;
+
+        if (query) {
+          const text = normalizeText(`${c.titulo || ""} ${c.localidad || ""} ${c.provincia || ""} ${c.pais || ""} ${c.primer_premio || ""}`);
+          if (!text.includes(query)) return false;
+        }
+        return true;
       });
+
+      countPill.textContent = `${filtered.length} ${filtered.length === 1 ? "concurso" : "concursos"}`;
+
+      if (pastCount > 0) {
+        pastToggleBtn.style.display = "block";
+        pastToggleBtn.textContent = showPast
+          ? "Ocultar convocatorias pasadas"
+          : `Mostrar convocatorias pasadas (${pastCount})`;
+      } else {
+        pastToggleBtn.style.display = "none";
+      }
 
       contestList.innerHTML = "";
 
@@ -436,29 +580,41 @@
         const daysLeft = daysUntil(c.fecha_concurso);
         const deadlineLeft = daysUntil(c.fecha_limite_inscripcion);
         const isCancelled = (c.estado || "").toLowerCase().includes("cancel");
+        const mod = c.modalidad || "pintura_rapida";
+        const featured = isFeaturedContest(c);
 
         let badgesHtml = "";
+        if (featured) {
+          badgesHtml += `<span class="badge badge-featured">⭐ Zona Destacada</span>`;
+        }
+        badgesHtml += mod === "pintura_rapida"
+          ? `<span class="badge badge-rapida">🎨 Pintura rápida</span>`
+          : `<span class="badge badge-seca">🖼️ Pintura seca</span>`;
+
         if (isCancelled) {
           badgesHtml += `<span class="badge badge-cancel">❌ Cancelado</span>`;
         }
         if (c.primer_premio) {
-          badgesHtml += `<span class="badge badge-prize">🏆 1º: ${escapeHtml(formatPrize(c.primer_premio))}</span>`;
+          badgesHtml += `<span class="badge badge-prize">🏆 ${escapeHtml(formatPrize(c.primer_premio))}</span>`;
         }
         if (daysLeft !== null && daysLeft >= 0 && daysLeft <= 7) {
-          badgesHtml += `<span class="badge badge-soon">⏰ ${daysLeft === 0 ? "¡Es hoy!" : `En ${daysLeft} días`}</span>`;
-        }
-        if (deadlineLeft !== null && deadlineLeft >= 0 && deadlineLeft <= 5) {
-          badgesHtml += `<span class="badge badge-soon">📝 Cierra insc. en ${deadlineLeft}d</span>`;
+          badgesHtml += `<span class="badge badge-soon">⏰ ${daysLeft === 0 ? "¡Hoy!" : `En ${daysLeft} días`}</span>`;
+        } else if (deadlineLeft !== null && deadlineLeft >= 0 && deadlineLeft <= 7) {
+          badgesHtml += `<span class="badge badge-soon">📝 Cierra en ${deadlineLeft}d</span>`;
         }
         if (c.tecnica) {
-          badgesHtml += `<span class="badge badge-tech">🎨 ${escapeHtml(c.tecnica)}</span>`;
+          badgesHtml += `<span class="badge badge-tech">${escapeHtml(c.tecnica)}</span>`;
         }
 
-        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((c.localidad || "") + ", " + (c.provincia || "") + ", España")}`;
+        const locParts = [c.localidad, c.provincia && c.provincia !== c.localidad ? c.provincia : "", c.pais && c.pais !== "España" ? c.pais : ""].filter(Boolean);
+        const locText = locParts.join(" · ") || "Ubicación en bases";
+
+        const mapQuery = [c.localidad, c.provincia, c.pais || "España"].filter(Boolean).join(", ");
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
         const basesUrl = c.bases ? safeUrl(c.bases) : "";
 
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = "card" + (featured ? " featured" : "");
         card.innerHTML = `
           <div class="card-top">
             <div class="date-box">
@@ -467,7 +623,7 @@
             </div>
             <div class="card-info">
               <div class="card-title">${escapeHtml(c.titulo || "Certamen sin título")}</div>
-              <div class="card-loc">📍 ${escapeHtml(c.localidad || "")} (${escapeHtml(c.provincia || "")})</div>
+              <div class="card-loc">📍 ${escapeHtml(locText)}</div>
             </div>
           </div>
 
@@ -476,11 +632,12 @@
           <button class="details-btn" onclick="toggleDetails('det-${idx}', this)">Ver horarios y bases ▾</button>
 
           <div class="details" id="det-${idx}">
+            ${c.pais ? `<div class="detail-row"><strong>🌍 País:</strong> <span>${escapeHtml(c.pais)}${c.comunidad ? ` (${escapeHtml(c.comunidad)})` : ""}</span></div>` : ""}
             ${c.horario_sellado ? `<div class="detail-row"><strong>🕒 Sellado:</strong> <span>${escapeHtml(c.horario_sellado)}</span></div>` : ""}
             ${c.horario_entrega ? `<div class="detail-row"><strong>🏁 Entrega:</strong> <span>${escapeHtml(c.horario_entrega)}</span></div>` : ""}
             ${c.premios_detalles ? `<div class="detail-row"><strong>🏅 Premios:</strong> <span>${escapeHtml(c.premios_detalles)}</span></div>` : ""}
             ${c.medidas_soporte ? `<div class="detail-row"><strong>🖼️ Soporte:</strong> <span>${escapeHtml(c.medidas_soporte)}</span></div>` : ""}
-            ${c.fecha_limite_inscripcion ? `<div class="detail-row"><strong>📅 Límite inscripción:</strong> <span>${escapeHtml(c.fecha_limite_inscripcion)}</span></div>` : ""}
+            ${c.fecha_limite_inscripcion ? `<div class="detail-row"><strong>📅 Fecha / límite:</strong> <span>${escapeHtml(c.fecha_limite_inscripcion)}</span></div>` : ""}
 
             <div class="actions">
               <a class="action-link btn-map" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>
@@ -498,19 +655,35 @@
       btn.textContent = isOpen ? "Ocultar detalles ▴" : "Ver horarios y bases ▾";
     };
 
-    tabAll.onclick = () => {
-      onlyFavs = false;
-      tabAll.classList.add("active");
-      tabFavs.classList.remove("active");
-      favPanel.classList.remove("open");
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMod = btn.dataset.mod;
+        render();
+      };
+    });
+
+    document.querySelectorAll(".pill-btn[data-scope]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".pill-btn[data-scope]").forEach(b => {
+          b.classList.remove("active", "active-gold");
+        });
+        selectedScope = btn.dataset.scope;
+        btn.classList.add(selectedScope === "destacado" ? "active-gold" : "active");
+        render();
+      };
+    });
+
+    btnFavToggle.onclick = () => {
+      onlyFavs = !onlyFavs;
+      btnFavToggle.classList.toggle("active", onlyFavs);
+      favPanel.classList.toggle("open", onlyFavs);
       render();
     };
 
-    tabFavs.onclick = () => {
-      onlyFavs = true;
-      tabFavs.classList.add("active");
-      tabAll.classList.remove("active");
-      favPanel.classList.add("open");
+    pastToggleBtn.onclick = () => {
+      showPast = !showPast;
       render();
     };
 
