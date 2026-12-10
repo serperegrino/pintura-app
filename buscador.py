@@ -509,7 +509,6 @@ def scrapear_pinturarapida_net():
     vistos = set()
     urls_articulos = []
 
-    # 1) Feed RSS de PinturaRapida.net
     try:
         r = requests.get("https://pinturarapida.net/feed/", headers=HEADERS_WEB, timeout=15)
         print(f"PinturaRapida.net RSS: HTTP {r.status_code}")
@@ -526,7 +525,6 @@ def scrapear_pinturarapida_net():
     except Exception as e:
         print(f"Aviso PinturaRapida.net RSS: {e}")
 
-    # 2) Portada y sección "Próximos Concursos" de PinturaRapida.net
     try:
         r = requests.get("https://pinturarapida.net/", headers=HEADERS_WEB, timeout=15)
         print(f"PinturaRapida.net Web: HTTP {r.status_code}")
@@ -676,66 +674,6 @@ def scrapear_google_news_reciente():
 
 
 def enviar_alerta_push(nuevos):
-    if not nuevos:
-        return
-    if not ONESIGNAL_APP_ID or not ONESIGNAL_API_KEY:
-        print("Aviso: faltan claves de OneSignal, no se envía push.")
-        return
-
-    destacados = [n for n in nuevos if n.get("destacado")]
-    if len(nuevos) == 1:
-        n = nuevos[0]
-        titulo = "⭐ ¡Nuevo concurso en zona destacada!" if n.get("destacado") else "🎨 ¡Nuevo concurso de pintura!"
-        mensaje = f"{n['titulo']} ({n.get('provincia') or n.get('pais')}) · {n['fecha_concurso']}"
-    else:
-        titulo = f"🎨 ¡{len(nuevos)} nuevos concursos de pintura!"
-        if destacados:
-            mensaje = f"Incluye {len(destacados)} en Galicia/Asturias/Zamora/León: {destacados[0]['titulo']}"
-        else:
-            mensaje = f"Destacado: {nuevos[0]['titulo']} y {len(nuevos)-1} más."
-
-    headers = {
-        "Authorization": f"Key {ONESIGNAL_API_KEY}",
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-    }
-    for segmento in ("Total Subscriptions", "Subscribed Users"):
-        payload = {
-            "app_id": ONESIGNAL_APP_ID,
-            "target_channel": "push",
-            "included_segments": [segmento],
-            "headings": {"en": titulo, "es": titulo},
-            "contents": {"en": mensaje, "es": mensaje},
-            "url": "https://serperegrino.github.io/pintura-app/",
-        }
-        r = requests.post("https://api.onesignal.com/notifications", headers=headers, json=payload, timeout=15)
-        print(f"OneSignal ({segmento}): status={r.status_code} {r.text[:160]}")
-        if r.status_code in (200, 201):
-            break
-
-
-def main():
-    por_url, firmas_existentes = obtener_existentes()
-    print(f"Concursos previos en Supabase: {len(firmas_existentes)}")
-
-    bloques = [
-        ("MundoArti (con ficha completa)", scrapear_mundoarti()),
-        ("ArteInformado (España y Mundo)", scrapear_arteinformado()),
-        ("ArtOpportunities.org (Mundo)", scrapear_artopportunities()),
-        ("PinturaRapida.net (RSS + Web)", scrapear_pinturarapida_net()),
-        ("Google News (<30 días)", scrapear_google_news_reciente()),
-    ]
-
-    nuevos_guardados = []
-    for nombre, lista in bloques:
-        print(f"\n📦 {nombre}: {len(lista)} candidatos válidos")
-        guardados_bloque = 0
-        for item in lista:
-            if guardar_o_actualizar(item, por_url, firmas_existentes, nuevos_guardados):
-                guardados_bloque += 1
-        print(f"   Nuevos guardados de {nombre}: {guardados_bloque}")
-
-    def enviar_alerta_push(nuevos):
     if not nuevos:
         return
     if not ONESIGNAL_APP_ID or not ONESIGNAL_API_KEY:
