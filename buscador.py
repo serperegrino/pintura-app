@@ -129,7 +129,8 @@ PALABRAS_DESCARTAR = (
     "premiados", "fallo del jurado", "fallado el", "entrega de premios",
     "clausura", "finalizado", "contest ended", "literario", "relato",
     "fotografia solamente", "poesia", "microrrelato", "novela", "cortometraje",
-    "ceramica", "curatorial", "beca archivo", "fotograficos", "residencia artistica"
+    "ceramica", "curatorial", "beca archivo", "fotograficos", "residencia",
+    "residency", "retreat", "macdowell", "fellowship"
 )
 
 
@@ -400,61 +401,6 @@ def scrapear_mundoarti():
     return encontrados
 
 
-def scrapear_arteinformado():
-    encontrados = []
-    paginas = [
-        ("https://www.arteinformado.com/agenda/f/premios/pintura", False),
-        ("https://www.arteinformado.com/agenda/f/premios/vigentes", True),
-    ]
-    vistos = set()
-    for url_lista, es_global in paginas:
-        try:
-            r = requests.get(url_lista, headers=HEADERS_WEB, timeout=15)
-            print(f"ArteInformado ({url_lista}): HTTP {r.status_code}")
-            if r.status_code != 200:
-                continue
-            soup = BeautifulSoup(r.text, "html.parser")
-            for a in soup.find_all("a", href=True):
-                href = urllib.parse.urljoin("https://www.arteinformado.com", a["href"])
-                if "/agenda/f/" not in href or href in vistos:
-                    continue
-                cont = a.find_parent(["div", "article", "li"]) or a.parent
-                txt = cont.get_text(" ", strip=True) if cont else a.get_text(" ", strip=True)
-                t_norm = normalizar(txt)
-                if "fallado" in t_norm or "cerrada" in t_norm:
-                    continue
-                if "inscripcion abierta" not in t_norm and "convocado" not in t_norm:
-                    continue
-                if any(p in t_norm for p in PALABRAS_DESCARTAR) and "pintura" not in t_norm:
-                    continue
-                if es_global and not any(k in t_norm for k in ("pintura", "painting", "artes", "visual", "open call", "prize", "paisaje", "abstracto")):
-                    continue
-
-                fecha = extraer_fecha_futura(txt)
-                if not fecha:
-                    continue
-                vistos.add(href)
-                titulo = a.get_text(" ", strip=True)
-                if len(titulo) < 6:
-                    continue
-                prov, com, pais = detectar_ubicacion(txt, forzar_internacional=es_global)
-                encontrados.append({
-                    "titulo": titulo,
-                    "modalidad": detectar_modalidad(txt),
-                    "pais": pais,
-                    "fecha_concurso": fecha,
-                    "fecha_limite_inscripcion": fecha,
-                    "provincia": prov,
-                    "comunidad": com,
-                    "primer_premio": extraer_premio(txt),
-                    "fuente_url": href,
-                    "bases": href,
-                })
-        except Exception as e:
-            print(f"Aviso ArteInformado: {e}")
-    return encontrados
-
-
 def scrapear_artopportunities():
     encontrados = []
     try:
@@ -475,15 +421,15 @@ def scrapear_artopportunities():
             t_norm = normalizar(txt)
             if "deadline" not in t_norm:
                 continue
-            if "photography open call" in t_norm and "painting" not in t_norm:
+            if any(p in t_norm for p in PALABRAS_DESCARTAR) and "painting" not in t_norm:
                 continue
-            if "residency" in t_norm and "painting" not in t_norm:
+            if "photography open call" in t_norm and "painting" not in t_norm:
                 continue
             fecha = extraer_fecha_futura(txt, americano=True)
             if not fecha:
                 continue
             titulo = a.get_text(" ", strip=True)
-            if len(titulo) < 6:
+            if len(titulo) < 6 or any(p in normalizar(titulo) for p in PALABRAS_DESCARTAR):
                 continue
             vistos.add(href)
             prov, com, pais = detectar_ubicacion(txt, forzar_internacional=True)
@@ -697,19 +643,41 @@ def enviar_alerta_push(nuevos):
         "Accept": "application/json",
         "Content-Type": "application/json",
     }
-    for segmento in ("Subscribed Users", "Total Subscriptions"):
+
+    segmentos_reales = []
+    try:
+        rs = requests.get(f"https://api.onesignal.com/apps/{ONESIGNAL_APP_ID}/segments", headers=headers, timeout=15)
+        if rs.status_code == 200:
+            data_seg = rs.json()
+            lista_seg = data_seg.get("segments", []) if isinstance(data_seg, dict) else data_seg
+            segmentos_reales = [s.get("name") for s in lista_seg if isinstance(s, dict) and s.get("name")]
+            print(f"Segmentos en OneSignal: {segmentos_reales}")
+    except Exception as e:
+        print(f"Aviso leyendo segmentos: {e}")
+
+    intentos = [
+        ("Segmento 'Total Users'", {"included_segments": ["Total Users"]}),
+        ("Segmento 'Active Users'", {"included_segments": ["Active Users"]}),
+        ("Filtro session_count>0", {"filters": [{"field": "session_count", "relation": ">", "value": "0"}]}),
+    ]
+    for seg in dict.fromkeys(segmentos_reales + ["Subscribed Users", "Total Subscriptions"]):
+        if seg not in ("Total Users", "Active Users"):
+            intentos.append((f"Segmento '{seg}'", {"included_segments": [seg]}))
+
+    for etiqueta, target in intentos:
         payload = {
             "app_id": ONESIGNAL_APP_ID,
             "target_channel": "push",
-            "included_segments": [segmento],
             "headings": {"en": titulo, "es": titulo},
             "contents": {"en": mensaje, "es": mensaje},
             "url": "https://serperegrino.github.io/pintura-app/",
+            **target,
         }
         r = requests.post("https://api.onesignal.com/notifications", headers=headers, json=payload, timeout=15)
-        print(f"OneSignal ({segmento}): status={r.status_code} {r.text[:160]}")
+        print(f"OneSignal ({etiqueta}): status={r.status_code} {r.text[:180]}")
         resp_json = r.json() if r.text.strip().startswith("{") else {}
-        if r.status_code in (200, 201) and not resp_json.get("errors"):
+        if r.status_code in (200, 201) and resp_json.get("id") and not resp_json.get("errors"):
+            print("🔔 ¡Alerta push enviada con éxito!")
             break
 
 
@@ -719,7 +687,6 @@ def main():
 
     bloques = [
         ("MundoArti (con ficha completa)", scrapear_mundoarti()),
-        ("ArteInformado (España y Mundo)", scrapear_arteinformado()),
         ("ArtOpportunities.org (Mundo)", scrapear_artopportunities()),
         ("PinturaRapida.net (RSS + Web)", scrapear_pinturarapida_net()),
         ("Google News (<30 días)", scrapear_google_news_reciente()),
